@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <title>NMT Tracker — Персональный трекер подготовки к НМТ</title>
+    <style>
+        /* =====================================================================
+           1. ДИЗАЙН-ТОКЕНЫ, АКЦЕНТНЫЕ ПАЛИТРЫ И ТЕМЫ (LIGHT / DARK / GLASS)
+           ===================================================================== */
+        :root, [data-accent="indigo"] {
+            --accent: #4f46e5;
+            --accent-2: #7c3aed;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.11);
+            --accent-border: rgba(79, 70, 229, 0.28);
+            --accent-text: #4338ca;
+            --hero-grad: linear-gradient(135deg, #4f46e5 0%, #6366f1 52%, #7c3aed 100%);
+            --hero-shadow: 0 14px 32px -8px rgba(79, 70, 229, 0.42);
+        }
+        [data-accent="emerald"] {
+            --accent: #059669;
+            --accent-2: #0d9488;
+            --accent-hover: #047857;
+            --accent-soft: rgba(5, 150, 105, 0.11);
+            --accent-border: rgba(5, 150, 105, 0.28);
+            --accent-text: #047857;
+            --hero-grad: linear-gradient(135deg, #059669 0%, #10b981 52%, #0d9488 100%);
+            --hero-shadow: 0 14px 32px -8px rgba(5, 150, 105, 0.42);
+        }
+        [data-accent="violet"] {
+            --accent: #7c3aed;
+            --accent-2: #c026d3;
+            --accent-hover: #6d28d9;
+            --accent-soft: rgba(124, 58, 237, 0.11);
+            --accent-border: rgba(124, 58, 237, 0.28);
+            --accent-text: #6d28d9;
+            --hero-grad: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #c026d3 100%);
+            --hero-shadow: 0 14px 32px -8px rgba(124, 58, 237, 0.42);
+        }
+        [data-accent="amber"] {
+            --accent: #d97706;
+            --accent-2: #ea580c;
+            --accent-hover: #b45309;
+            --accent-soft: rgba(217, 119, 6, 0.12);
+            --accent-border: rgba(217, 119, 6, 0.30);
+            --accent-text: #b45309;
+            --hero-grad: linear-gradient(135deg, #d97706 0%, #f59e0b 52%, #ea580c 100%);
+            --hero-shadow: 0 14px 32px -8px rgba(217, 119, 6, 0.42);
+        }
+
+        :root {
+            --bg-page: #eef2f9;
+            --bg-mesh-1: rgba(99, 102, 241, 0.14);
+            --bg-mesh-2: rgba(16, 185, 129, 0.10);
+            --bg-glass: rgba(255, 255, 255, 0.78);
+            --bg-card: rgba(255, 255, 255, 0.90);
+            --bg-muted: rgba(241, 245, 249, 0.85);
+            --bg-input: rgba(248, 250, 252, 0.95);
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --border-color: rgba(148, 163, 184, 0.24);
+            --border-strong: rgba(148, 163, 184, 0.38);
+            --mint-bg: rgba(16, 185, 129, 0.13);
+            --mint-text: #047857;
+            --mint-border: rgba(16, 185, 129, 0.32);
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-text: #dc2626;
+            --shadow-card: 0 8px 28px -6px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+            --shadow-float: 0 14px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            --card-pad: 18px;
+            --card-gap: 16px;
+            --card-radius: 24px;
+        }
+
+        html.dark {
+            --bg-page: #070d19;
+            --bg-mesh-1: rgba(99, 102, 241, 0.18);
+            --bg-mesh-2: rgba(16, 185, 129, 0.12);
+            --bg-glass: rgba(15, 23, 42, 0.78);
+            --bg-card: rgba(20, 30, 51, 0.86);
+            --bg-muted: rgba(30, 41, 59, 0.78);
+            --bg-input: rgba(15, 23, 42, 0.92);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --border-color: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(148, 163, 184, 0.26);
+            --accent-soft: rgba(129, 140, 248, 0.18);
+            --accent-border: rgba(129, 140, 248, 0.34);
+            --accent-text: #c7d2fe;
+            --mint-bg: rgba(16, 185, 129, 0.18);
+            --mint-text: #6ee7b7;
+            --mint-border: rgba(52, 211, 153, 0.34);
+            --danger-bg: rgba(239, 68, 68, 0.18);
+            --danger-text: #fca5a5;
+            --shadow-card: 0 10px 30px -6px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24);
+            --shadow-float: 0 16px 40px -6px rgba(0, 0, 0, 0.55);
+        }
+
+        html.compact {
+            --card-pad: 12px;
+            --card-gap: 10px;
+            --card-radius: 18px;
+        }
+
+        /* =====================================================================
+           2. СБРОС И БАЗОВАЯ ТИПОГРАФИКА
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(circle at 12% 8%, var(--bg-mesh-1) 0%, transparent 42%),
+                radial-gradient(circle at 88% 22%, var(--bg-mesh-2) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.45;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body {
+            padding-bottom: 104px;
+        }
+
+        /* =====================================================================
+           3. СТЕКЛЯННАЯ ШАПКА И ОСНОВНОЙ КОНТЕЙНЕР
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 35;
+            background: var(--bg-glass);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .app-header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: var(--hero-grad);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+            flex-shrink: 0;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .save-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--mint-bg);
+            color: var(--mint-text);
+            border: 1px solid var(--mint-border);
+        }
+
+        .save-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .brand-sub {
+            font-size: 11.5px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Десктопная верхняя мини-навигация (дублирует нижнюю для широких экранов) */
+        .desktop-nav {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-muted);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 768px) {
+            .desktop-nav {
+                display: flex;
+            }
+        }
+
+        .desktop-tab-btn {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            font-family: inherit;
+        }
+
+        .desktop-tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .desktop-tab-btn.active {
+            background: var(--bg-card);
+            color: var(--accent-text);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease;
+        }
+
+        .avatar-circle:hover {
+            transform: scale(1.04);
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 18px 16px 28px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: panelEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes panelEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =====================================================================
+           4. КАРТОЧКИ, HERO-БАННЕР И АДАПТИВНЫЕ СЕТКИ
+           ===================================================================== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: var(--card-pad);
+            box-shadow: var(--shadow-card);
+            margin-bottom: var(--card-gap);
+        }
+
+        .hero-card {
+            background: var(--hero-grad);
+            color: #ffffff;
+            border-radius: 28px;
+            padding: 22px;
+            margin-bottom: var(--card-gap);
+            box-shadow: var(--hero-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+            pointer-events: none;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-user {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .hero-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.20);
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .hero-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-greeting {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .countdown-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+
+        .hero-stat-label {
+            font-size: 11.5px;
+            opacity: 0.88;
+            font-weight: 600;
+        }
+
+        .hero-stat-val {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-top: 2px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .section-sub {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 520px) {
+            .grid-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 820px) {
+            .grid-cards.cols-4-desktop {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .desktop-2col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--card-gap);
+        }
+
+        @media (min-width: 768px) {
+            .desktop-2col {
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+            }
+        }
+
+        /* =====================================================================
+           5. КНОПКИ, ПОЛЯ ВВОДА И БЕЙДЖИ
+           ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-soft {
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border-color: var(--accent-border);
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-color: var(--border-strong);
+        }
+
+        .btn-mint {
+            background: var(--mint-bg);
+            color: var(--mint-text);
+            border-color: var(--mint-border);
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: transparent;
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 12px;
+            border-radius: 11px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-muted);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .icon-btn.danger:hover {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: transparent;
+        }
+
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 13px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-mint {
+            background: var(--mint-bg);
+            color: var(--mint-text);
+            border: 1px solid var(--mint-border);
+        }
+
+        .badge-soft {
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border: 1px solid var(--accent-border);
+        }
+
+        .subject-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--bg-muted);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--accent);
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .progress-fill.mint {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        /* =====================================================================
+           6. КАРТОЧКИ ЛУЧШИХ РЕЗУЛЬТАТОВ И ПРЕДМЕТОВ
+           ===================================================================== */
+        .best-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: var(--card-pad);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.16s ease;
+        }
+
+        .best-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .best-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .dot-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            min-width: 0;
+        }
+
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .score-big {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+        }
+
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-muted);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-btn.selected {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.38);
+        }
+
+        /* =====================================================================
+           7. ВЕБИНАРЫ И ПЛЕЙЛИСТЫ YOUTUBE
+           ===================================================================== */
+        .webinar-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 13px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .webinar-item.inside-pl {
+            background: var(--bg-muted);
+            box-shadow: none;
+            padding: 11px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+        }
+
+        .thumb-box {
+            width: 116px;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1e293b;
+            flex-shrink: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .thumb-badge {
+            position: absolute;
+            right: 5px;
+            bottom: 5px;
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .webinar-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .webinar-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.35;
+            margin: 5px 0 9px;
+            word-break: break-word;
+        }
+
+        .webinar-title.watched {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
+
+        .webinar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* =====================================================================
+           8. ПЛАНЕР (MICROSOFT TO DO)
+           ===================================================================== */
+        .date-nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+        }
+
+        .filter-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .pill-btn {
+            padding: 8px 13px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background: var(--bg-muted);
+            color: var(--text-sub);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pill-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .task-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 11px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 13px 14px;
+            margin-bottom: 9px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .task-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            color: transparent;
+            font-size: 13px;
+            font-weight: 900;
+            transition: all 0.16s ease;
+        }
+
+        .task-check.done {
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .task-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: color 0.15s ease;
+        }
+
+        .task-title.done {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
+
+        .star-btn {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-sub);
+            padding: 4px;
+        }
+
+        .star-btn.starred {
+            color: #f59e0b;
+        }
+
+        /* =====================================================================
+           9. ПЛАВАЮЩАЯ НИЖНЯЯ СТЕКЛЯННАЯ ПАНЕЛЬ НАВИГАЦИИ
+           ===================================================================== */
+        .bottom-nav-wrap {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            padding: 0 12px;
+            pointer-events: none;
+        }
+
+        .bottom-nav {
+            max-width: 560px;
+            margin: 0 auto;
+            background: var(--bg-glass);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid var(--border-strong);
+            border-radius: 24px;
+            padding: 6px;
+            box-shadow: var(--shadow-float);
+            pointer-events: auto;
+        }
+
+        .bottom-nav-inner {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+        }
+
+        .nav-tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 7px 2px;
+            border-radius: 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+
+        .nav-tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+        }
+
+        /* =====================================================================
+           10. МОДАЛЬНЫЕ ОКНА, ПЕРЕКЛЮЧАТЕЛЬ И УВЕДОМЛЕНИЯ
+           ===================================================================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(6px);
+            padding: 16px;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 460px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 26px;
+            padding: 20px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 14px;
+            background: var(--bg-muted);
+            cursor: pointer;
+        }
+
+        .switch-pill {
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--border-strong);
+            position: relative;
+            transition: background 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .switch-pill::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            transition: transform 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .switch-pill.on {
+            background: var(--accent);
+        }
+
+        .switch-pill.on::after {
+            transform: translateX(20px);
+        }
+
+        .toast-wrap {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 80;
+            width: 92%;
+            max-width: 440px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            color: #ffffff;
+            padding: 11px 15px;
+            border-radius: 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+            text-align: center;
+        }
+
+        .toast.error {
+            background: rgba(220, 38, 38, 0.94);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-sub);
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- СТЕКЛЯННАЯ ШАПКА -->
+    <header class="app-header">
+        <div class="app-header-inner">
+            <div class="brand" data-tab="home">
+                <div class="brand-logo">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <div style="min-width:0">
+                    <div class="brand-title-row">
+                        <span class="brand-title">NMT Tracker</span>
+                        <span class="save-badge">
+                            <span class="save-dot"></span>
+                            <span id="save-status-text">Сохранено</span>
+                        </span>
+                    </div>
+                    <div class="brand-sub" id="header-sub-text">Персональный трекер подготовки</div>
+                </div>
+            </div>
+
+            <!-- Десктопная навигация -->
+            <div class="desktop-nav">
+                <button type="button" class="desktop-tab-btn active" data-tab="home">Главная</button>
+                <button type="button" class="desktop-tab-btn" data-tab="subjects">Предметы</button>
+                <button type="button" class="desktop-tab-btn" data-tab="webinars">Вебинары</button>
+                <button type="button" class="desktop-tab-btn" data-tab="tests">Тесты</button>
+                <button type="button" class="desktop-tab-btn" data-tab="planner">Планер</button>
+                <button type="button" class="desktop-tab-btn" data-tab="profile">Профиль</button>
+            </div>
+
+            <button type="button" class="avatar-circle" id="header-avatar-btn" data-tab="profile" title="Открыть профиль">🎓</button>
+        </div>
+    </header>
+
+    <!-- Уведомления -->
+    <div class="toast-wrap" id="toast-container"></div>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <main class="main-container">
+
+        <!-- ===============================================================
+             1. ВКЛАДКА: ГЛАВНАЯ
+             =============================================================== -->
+        <section id="tab-home" class="tab-panel active">
+            <div class="hero-card">
+                <div class="hero-top">
+                    <div class="hero-user">
+                        <div class="hero-avatar" id="home-avatar-box">🎓</div>
+                        <div style="min-width:0">
+                            <div class="hero-greeting" id="home-greeting">Привет!</div>
+                            <div class="countdown-pill" id="home-countdown">Укажи дату экзамена НМТ в профиле</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.28)" data-tab="profile">Мои цели</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat-box">
+                        <div class="hero-stat-label">Ср. лучший балл</div>
+                        <div class="hero-stat-val" id="home-stat-avg">—</div>
+                    </div>
+                    <div class="hero-stat-box">
+                        <div class="hero-stat-label">Вебинары</div>
+                        <div class="hero-stat-val" id="home-stat-webinars">0 / 0</div>
+                    </div>
+                    <div class="hero-stat-box">
+                        <div class="hero-stat-label">Задачи сегодня</div>
+                        <div class="hero-stat-val" id="home-stat-tasks">0 / 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Лучшие результаты</div>
+                    <div class="section-sub">Рекордные баллы НМТ (100–200) и прогресс к твоим целям</div>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" data-tab="tests">Все тесты →</button>
+            </div>
+
+            <div class="grid-cards cols-4-desktop" id="home-best-grid" style="margin-bottom:16px"></div>
+
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Динамика баллов</div>
+                        <div class="section-sub">Интерактивный график результатов по датам</div>
+                    </div>
+                    <select id="home-chart-subject" class="select" style="width:auto;padding:7px 11px;font-size:12px" data-change="home-chart">
+                        <option value="all">Все предметы</option>
+                    </select>
+                </div>
+                <div id="home-svg-chart"></div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             2. ВКЛАДКА: ПРЕДМЕТЫ
+             =============================================================== -->
+        <section id="tab-subjects" class="tab-panel">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Выбор предметов НМТ</div>
+                        <div class="section-sub">Включай или отключай предметы для отслеживания в один клик</div>
+                    </div>
+                    <span class="badge badge-soft" id="subjects-count-badge">4 выбрано</span>
+                </div>
+
+                <div class="chips-wrap" id="preset-subjects-chips" style="margin-bottom:16px"></div>
+
+                <form id="form-custom-subject" style="border-top:1px solid var(--border-color);padding-top:14px">
+                    <label class="field-label">Добавить собственный курс или дополнительный предмет</label>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <input type="text" id="custom-subject-name" class="input" placeholder="Например: Польский язык или Информатика" maxlength="36">
+                        <input type="color" id="custom-subject-color" value="#0284c7" style="width:44px;height:40px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-input);cursor:pointer;flex-shrink:0">
+                        <button type="submit" class="btn btn-primary" style="flex-shrink:0">Добавить</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Активные предметы</div>
+                    <div class="section-sub">Статистика рекордов, среднего балла и просмотренных вебинаров</div>
+                </div>
+            </div>
+            <div class="grid-cards" id="subjects-cards-grid"></div>
+        </section>
+
+        <!-- ===============================================================
+             3. ВКЛАДКА: ВЕБИНАРЫ И ПЛЕЙЛИСТЫ YOUTUBE
+             =============================================================== -->
+        <section id="tab-webinars" class="tab-panel">
+            <div class="row-2" style="margin-bottom:14px">
+                <button type="button" class="btn btn-primary" data-action="open-webinar-modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    + Вебинар
+                </button>
+                <button type="button" class="btn btn-outline" data-action="open-playlist-modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    + Плейлист YouTube
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Библиотека вебинаров</div>
+                        <div class="section-sub">Одиночные уроки и плейлисты YouTube без ограничений</div>
+                    </div>
+                    <span class="badge badge-mint" id="webinars-summary-badge">Просмотрено 0 из 0</span>
+                </div>
+                <div class="row-2">
+                    <select id="webinar-filter-subject" class="select" data-change="filter-webinars">
+                        <option value="all">Все предметы</option>
+                    </select>
+                    <select id="webinar-filter-status" class="select" data-change="filter-webinars">
+                        <option value="all">Все статусы</option>
+                        <option value="unwatched">Не просмотрено</option>
+                        <option value="watched">Просмотрено</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="webinars-list-container"></div>
+        </section>
+
+        <!-- ===============================================================
+             4. ВКЛАДКА: ТЕСТЫ (100–200)
+             =============================================================== -->
+        <section id="tab-tests" class="tab-panel">
+            <div class="desktop-2col">
+                <div class="card">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Записать результат теста</div>
+                            <div class="section-sub">Вводится только итоговый балл НМТ от 100 до 200</div>
+                        </div>
+                    </div>
+                    <form id="form-add-test">
+                        <div class="row-2 field-group">
+                            <div>
+                                <label class="field-label">Предмет *</label>
+                                <select id="test-subject-input" class="select" required></select>
+                            </div>
+                            <div>
+                                <label class="field-label">Балл НМТ (100–200) *</label>
+                                <input type="number" id="test-score-input" class="input" min="100" max="200" step="1" placeholder="Например: 185" required>
+                            </div>
+                        </div>
+                        <div class="row-2 field-group">
+                            <div>
+                                <label class="field-label">Дата прохождения</label>
+                                <input type="date" id="test-date-input" class="input">
+                            </div>
+                            <div>
+                                <label class="field-label">Заметка / вариант</label>
+                                <input type="text" id="test-note-input" class="input" placeholder="2025 1 сессия">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Сохранить балл</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">История тестов (<span id="tests-total-count">0</span>)</div>
+                            <div class="section-sub" id="tests-best-sub">Рекорд: —</div>
+                        </div>
+                        <select id="tests-filter-subject" class="select" style="width:auto;padding:7px 10px;font-size:12px" data-change="filter-tests">
+                            <option value="all">Все предметы</option>
+                        </select>
+                    </div>
+                    <div id="tests-history-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             5. ВКЛАДКА: ПЛАНЕР (MICROSOFT TO DO)
+             =============================================================== -->
+        <section id="tab-planner" class="tab-panel">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title" id="planner-heading">Мой день</div>
+                        <div class="section-sub" id="planner-date-pretty">Сегодня</div>
+                    </div>
+                    <span class="badge badge-soft" id="planner-day-counter">0 / 0</span>
+                </div>
+
+                <!-- Навигация по датам -->
+                <div class="date-nav-bar">
+                    <button type="button" class="icon-btn" data-action="planner-prev-day" title="Предыдущий день">&lt;</button>
+                    <button type="button" class="btn btn-soft btn-sm" data-action="planner-today">Сегодня</button>
+                    <button type="button" class="icon-btn" data-action="planner-next-day" title="Следующий день">&gt;</button>
+                    <input type="date" id="planner-date-picker" class="input" style="flex:1;min-width:135px;padding:7px 11px;font-size:12px" data-change="planner-date">
+                </div>
+
+                <!-- Умные списки Microsoft To Do -->
+                <div class="filter-pills">
+                    <button type="button" class="pill-btn active" data-action="planner-filter" data-pfilter="day">☀️ Мой день</button>
+                    <button type="button" class="pill-btn" data-action="planner-filter" data-pfilter="important">⭐ Важное</button>
+                    <button type="button" class="pill-btn" data-action="planner-filter" data-pfilter="recurring">🔁 Повторяющиеся</button>
+                    <button type="button" class="pill-btn" data-action="planner-filter" data-pfilter="all">📋 Все задачи</button>
+                </div>
+
+                <!-- Создание задачи -->
+                <form id="form-add-task" style="border-top:1px solid var(--border-color);padding-top:12px">
+                    <div style="display:flex;gap:8px;margin-bottom:8px">
+                        <input type="text" id="task-title-input" class="input" placeholder="Добавить задачу (например: Прорешать вариант по математике)..." required>
+                        <button type="button" id="task-star-toggle" class="icon-btn" data-action="toggle-new-star" title="Отметить как важное">☆</button>
+                        <button type="submit" class="btn btn-primary" style="flex-shrink:0">+</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+                        <select id="task-subject-input" class="select" style="padding:7px 9px;font-size:11.5px">
+                            <option value="">Без предмета</option>
+                        </select>
+                        <input type="date" id="task-date-input" class="input" style="padding:7px 9px;font-size:11.5px">
+                        <select id="task-repeat-input" class="select" style="padding:7px 9px;font-size:11.5px">
+                            <option value="none">Без повтора</option>
+                            <option value="daily">Ежедневно</option>
+                            <option value="weekdays">По будням (Пн-Пт)</option>
+                            <option value="weekly">Еженедельно</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div id="planner-tasks-container"></div>
+        </section>
+
+        <!-- ===============================================================
+             6. ВКЛАДКА: ПРОФИЛЬ
+             =============================================================== -->
+        <section id="tab-profile" class="tab-panel">
+            <div class="desktop-2col">
+                <div>
+                    <!-- Карточка локального профиля -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <div class="section-title">Профиль абитуриента</div>
+                                <div class="section-sub">Хранится исключительно локально на этом устройстве</div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+                            <div class="avatar-circle" id="profile-avatar-preview" style="width:66px;height:66px;font-size:30px;border-radius:20px">🎓</div>
+                            <div style="flex:1;min-width:0">
+                                <div class="chips-wrap" id="emoji-avatars-row" style="margin-bottom:8px"></div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                    <label class="btn btn-soft btn-sm" style="cursor:pointer">
+                                        Загрузить фото
+                                        <input type="file" id="input-profile-photo" accept="image/*" class="hidden">
+                                    </label>
+                                    <button type="button" id="profile-clear-photo-btn" class="btn btn-danger btn-sm hidden" data-action="clear-photo">Убрать фото</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row-2 field-group">
+                            <div>
+                                <label class="field-label">Имя</label>
+                                <input type="text" id="profile-name-input" class="input" placeholder="Например: Алина">
+                            </div>
+                            <div>
+                                <label class="field-label">Никнейм / девиз</label>
+                                <input type="text" id="profile-nick-input" class="input" placeholder="Цель — 190+ на бюджет">
+                            </div>
+                        </div>
+                        <div class="field-group" style="margin-bottom:0">
+                            <label class="field-label">Дата экзамена НМТ</label>
+                            <input type="date" id="profile-exam-input" class="input">
+                        </div>
+                    </div>
+
+                    <!-- Желаемые баллы по предметам -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <div class="section-title">Желаемые баллы НМТ</div>
+                                <div class="section-sub">При достижении цели (рекорд ≥ цели) она отметится галочкой</div>
+                            </div>
+                        </div>
+                        <div id="profile-goals-list"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <!-- Настройки темы, акцента и компактности -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <div class="section-title">Внешний вид и тема</div>
+                                <div class="section-sub">Настрой оформление под себя</div>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">Тема интерфейса</label>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                                <button type="button" class="btn btn-outline btn-sm theme-choice-btn" data-action="set-theme" data-theme-val="light">☀️ Светлая</button>
+                                <button type="button" class="btn btn-outline btn-sm theme-choice-btn" data-action="set-theme" data-theme-val="dark">🌙 Темная</button>
+                                <button type="button" class="btn btn-outline btn-sm theme-choice-btn" data-action="set-theme" data-theme-val="system">💻 Системная</button>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">Акцентный цвет</label>
+                            <div class="row-2">
+                                <button type="button" class="btn btn-outline btn-sm accent-choice-btn" data-action="set-accent" data-accent-val="indigo">🟣 Индиго</button>
+                                <button type="button" class="btn btn-outline btn-sm accent-choice-btn" data-action="set-accent" data-accent-val="emerald">🟢 Изумруд</button>
+                                <button type="button" class="btn btn-outline btn-sm accent-choice-btn" data-action="set-accent" data-accent-val="violet">🔮 Фиолет</button>
+                                <button type="button" class="btn btn-outline btn-sm accent-choice-btn" data-action="set-accent" data-accent-val="amber">🟠 Янтарь</button>
+                            </div>
+                        </div>
+
+                        <div class="toggle-row" data-action="toggle-compact">
+                            <div>
+                                <div style="font-size:13px;font-weight:700">Компактный режим карточек</div>
+                                <div style="font-size:11px;color:var(--text-sub)">Уменьшенные отступы для вместимости на экране</div>
+                            </div>
+                            <div class="switch-pill" id="compact-switch-pill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Резервное копирование и восстановление -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <div class="section-title">Хранилище и резервная копия</div>
+                                <div class="section-sub" id="storage-detail-text">Автосохранение (IndexedDB + localStorage + сессия)</div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-mint btn-full" style="margin-bottom:10px" data-action="restore-excel">
+                            📊 Восстановить 11 тестов из Excel
+                        </button>
+
+                        <div class="row-2">
+                            <button type="button" class="btn btn-primary" data-action="export-json">⬇️ Экспорт JSON</button>
+                            <label class="btn btn-outline" style="cursor:pointer">
+                                ⬆️ Импорт JSON
+                                <input type="file" id="input-import-json" accept=".json,application/json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ПЛАВАЮЩАЯ НИЖНЯЯ СТЕКЛЯННАЯ ПАНЕЛЬ НАВИГАЦИИ (6 ВКЛАДОК) -->
+    <div class="bottom-nav-wrap">
+        <nav class="bottom-nav">
+            <div class="bottom-nav-inner">
+                <button type="button" class="nav-tab-btn active" data-tab="home">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Главная</span>
+                </button>
+                <button type="button" class="nav-tab-btn" data-tab="subjects">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>Предметы</span>
+                </button>
+                <button type="button" class="nav-tab-btn" data-tab="webinars">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    <span>Вебинары</span>
+                </button>
+                <button type="button" class="nav-tab-btn" data-tab="tests">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                    <span>Тесты</span>
+                </button>
+                <button type="button" class="nav-tab-btn" data-tab="planner">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>Планер</span>
+                </button>
+                <button type="button" class="nav-tab-btn" data-tab="profile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Профиль</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===================================================================
+         МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ВЕБИНАР
+         =================================================================== -->
+    <div id="modal-webinar" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Добавить вебинар</div>
+                    <div class="section-sub">Вставь ссылку YouTube — обложка и название подгрузятся сами</div>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-modal" data-modal-id="modal-webinar">✕</button>
+            </div>
+            <form id="form-single-webinar">
+                <div class="field-group">
+                    <label class="field-label">Ссылка на видео YouTube</label>
+                    <input type="url" id="modal-webinar-url" class="input" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+
+                <div id="modal-webinar-preview" class="hidden" style="margin-bottom:12px;border-radius:15px;overflow:hidden;border:1px solid var(--border-strong)">
+                    <img id="modal-webinar-thumb" src="" alt="Превью видео" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Название вебинара * <span id="modal-yt-status" style="color:var(--mint-text);font-weight:700"></span></label>
+                    <input type="text" id="modal-webinar-title" class="input" placeholder="Загрузится автоматически или введи вручную" required>
+                </div>
+
+                <div class="row-2 field-group">
+                    <div>
+                        <label class="field-label">Предмет *</label>
+                        <select id="modal-webinar-subject" class="select" required></select>
+                    </div>
+                    <div>
+                        <label class="field-label">Статус</label>
+                        <select id="modal-webinar-watched" class="select">
+                            <option value="false">Не просмотрено</option>
+                            <option value="true">Просмотрено</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Добавить в существующий плейлист</label>
+                    <select id="modal-webinar-playlist" class="select">
+                        <option value="">Без плейлиста (отдельный вебинар)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Сохранить вебинар</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         МОДАЛЬНОЕ ОКНО: ИМПОРТ ПЛЕЙЛИСТА YOUTUBE (БЕЗ ОГРАНИЧЕНИЙ)
+         =================================================================== -->
+    <div id="modal-playlist" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Плейлист YouTube</div>
+                    <div class="section-sub">Автоматическая загрузка всех видео без ограничений (10, 50, 100+)</div>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-modal" data-modal-id="modal-playlist">✕</button>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Предмет *</label>
+                <select id="modal-playlist-subject" class="select"></select>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Ссылка на плейлист YouTube *</label>
+                <input type="url" id="modal-playlist-url" class="input" placeholder="https://www.youtube.com/playlist?list=PL...">
+            </div>
+
+            <button type="button" id="btn-fetch-playlist" class="btn btn-primary btn-full" style="margin-bottom:12px" data-action="fetch-yt-playlist">
+                Загрузить плейлист автоматически
+            </button>
+
+            <div style="border-top:1px solid var(--border-color);padding-top:11px">
+                <button type="button" class="btn btn-outline btn-sm btn-full" data-action="toggle-manual-playlist">
+                    Запасной режим: вставить список ссылок вручную
+                </button>
+                <div id="manual-playlist-area" class="hidden" style="margin-top:10px">
+                    <div class="field-group">
+                        <input type="text" id="manual-pl-name" class="input" placeholder="Название плейлиста (например: Полный курс физики)">
+                    </div>
+                    <div class="field-group">
+                        <textarea id="manual-pl-urls" class="textarea" rows="4" placeholder="Вставь ссылки на видео YouTube (каждая с новой строки)"></textarea>
+                    </div>
+                    <button type="button" id="btn-manual-playlist" class="btn btn-soft btn-full" data-action="create-manual-playlist">
+                        Создать плейлист из списка ссылок
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            /* =================================================================
+               1. КОНСТАНТЫ И ПРЕДЗАГРУЖЕННЫЕ ДАННЫЕ (11 ТЕСТОВ ИЗ НМТ.xlsx)
+               ================================================================= */
+            const STORAGE_KEY = 'nmt_tracker_glass_v5';
+            const IDB_NAME = 'NMTTrackerGlassDB';
+            const IDB_STORE = 'appState';
+
+            const STANDARD_SUBJECTS = [
+                { id: 'uk', name: 'Українська мова', color: '#4f46e5', defaultActive: true },
+                { id: 'math', name: 'Математика', color: '#059669', defaultActive: true },
+                { id: 'history', name: 'Історія України', color: '#d97706', defaultActive: true },
+                { id: 'physics', name: 'Фізика', color: '#7c3aed', defaultActive: true },
+                { id: 'eng', name: 'Англійська мова', color: '#0284c7', defaultActive: false },
+                { id: 'bio', name: 'Біологія', color: '#16a34a', defaultActive: false },
+                { id: 'chem', name: 'Хімія', color: '#db2777', defaultActive: false },
+                { id: 'geo', name: 'Географія', color: '#0d9488', defaultActive: false },
+                { id: 'lit', name: 'Українська література', color: '#e11d48', defaultActive: false }
+            ];
+
+            const EXCEL_TESTS = [
+                { id: 'xl_uk_1', subjectId: 'uk', score: 172, date: '2026-07-27', note: '2025 2 сессия' },
+                { id: 'xl_uk_2', subjectId: 'uk', score: 183, date: '2026-08-06', note: '2024 1 сессия' },
+                { id: 'xl_math_1', subjectId: 'math', score: 152, date: '2026-07-28', note: '2024 1 сессия' },
+                { id: 'xl_math_2', subjectId: 'math', score: 149, date: '2026-08-08', note: '2024 2 сессия' },
+                { id: 'xl_math_3', subjectId: 'math', score: 163, date: '2026-08-15', note: '2024 демоваріант' },
+                { id: 'xl_math_4', subjectId: 'math', score: 163, date: '2026-08-26', note: '2023 1 сессия' },
+                { id: 'xl_hist_1', subjectId: 'history', score: 147, date: '2026-08-03', note: '2025 1 сессия' },
+                { id: 'xl_hist_2', subjectId: 'history', score: 145, date: '2026-08-07', note: '2025 демоваріант' },
+                { id: 'xl_hist_3', subjectId: 'history', score: 156, date: '2026-12-13', note: '2025 2 сессия' },
+                { id: 'xl_phys_1', subjectId: 'physics', score: 145, date: '2026-08-18', note: '2025 1 сессия' },
+                { id: 'xl_phys_2', subjectId: 'physics', score: 156, date: '2026-11-04', note: '2024 1 сессия' }
+            ];
+
+            const EMOJI_AVATARS = ['🎓', '🚀', '📚', '🏆', '✨', '🧠'];
+
+            function getTodayStr() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function createDefaultState() {
+                return {
+                    activeTab: 'home',
+                    subjects: STANDARD_SUBJECTS.filter(s => s.defaultActive).map(s => ({
+                        id: s.id,
+                        name: s.name,
+                        color: s.color
+                    })),
+                    playlists: [],
+                    webinars: [],
+                    tests: EXCEL_TESTS.map(t => ({ ...t })),
+                    tasks: [],
+                    profile: {
+                        name: '',
+                        nickname: '',
+                        emoji: '🎓',
+                        photo: '',
+                        examDate: '',
+                        goals: {}
+                    },
+                    settings: {
+                        theme: 'system',
+                        accent: 'indigo',
+                        compact: false
+                    }
+                };
+            }
+
+            // Состояние в оперативной памяти (работает всегда, даже при блокировке storage)
+            let state = createDefaultState();
+            let plannerSelectedDate = getTodayStr();
+            let plannerFilter = 'day';
+            let newTaskStarred = false;
+            let ytPreviewTimer = null;
+
+            /* =================================================================
+               2. БЕЗОПАСНОЕ ХРАНИЛИЩЕ (TRY/CATCH ДЛЯ IFRAME / OFFLINE)
+               ================================================================= */
+            function readLocalStorageSafe() {
+                try {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            function writeLocalStorageSafe(jsonStr) {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, jsonStr);
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            function readWindowNameSafe() {
+                try {
+                    if (typeof window.name === 'string' && window.name.indexOf('NMT_GLASS_V5:') === 0) {
+                        return JSON.parse(window.name.slice(13));
+                    }
+                } catch (err) {}
+                return null;
+            }
+
+            function writeWindowNameSafe(jsonStr) {
+                try {
+                    window.name = 'NMT_GLASS_V5:' + jsonStr;
+                } catch (err) {}
+            }
+
+            function writeIndexedDBSafe(obj) {
+                try {
+                    if (!window.indexedDB) return;
+                    const req = window.indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = function(e) {
+                        try {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                                db.createObjectStore(IDB_STORE);
+                            }
+                        } catch (err) {}
+                    };
+                    req.onsuccess = function(e) {
+                        try {
+                            const db = e.target.result;
+                            const tx = db.transaction(IDB_STORE, 'readwrite');
+                            tx.objectStore(IDB_STORE).put(obj, 'snapshot');
+                        } catch (err) {}
+                    };
+                } catch (err) {}
+            }
+
+            function readIndexedDBSafe() {
+                return new Promise(function(resolve) {
+                    try {
+                        if (!window.indexedDB) {
+                            resolve(null);
+                            return;
+                        }
+                        const req = window.indexedDB.open(IDB_NAME, 1);
+                        req.onupgradeneeded = function(e) {
+                            try {
+                                const db = e.target.result;
+                                if (!db.objectStoreNames.contains(IDB_STORE)) {
+                                    db.createObjectStore(IDB_STORE);
+                                }
+                            } catch (err) {}
+                        };
+                        req.onsuccess = function(e) {
+                            try {
+                                const db = e.target.result;
+                                const tx = db.transaction(IDB_STORE, 'readonly');
+                                const getReq = tx.objectStore(IDB_STORE).get('snapshot');
+                                getReq.onsuccess = function() { resolve(getReq.result || null); };
+                                getReq.onerror = function() { resolve(null); };
+                            } catch (err) {
+                                resolve(null);
+                            }
+                        };
+                        req.onerror = function() { resolve(null); };
+                    } catch (err) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            function normalizeState(raw) {
+                const def = createDefaultState();
+                if (!raw || typeof raw !== 'object') return def;
+                return {
+                    activeTab: typeof raw.activeTab === 'string' ? raw.activeTab : 'home',
+                    subjects: Array.isArray(raw.subjects) && raw.subjects.length ? raw.subjects : def.subjects,
+                    playlists: Array.isArray(raw.playlists) ? raw.playlists : [],
+                    webinars: Array.isArray(raw.webinars) ? raw.webinars : [],
+                    tests: Array.isArray(raw.tests) ? raw.tests : def.tests,
+                    tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+                    profile: {
+                        ...def.profile,
+                        ...(raw.profile || {}),
+                        goals: (raw.profile && typeof raw.profile.goals === 'object' && raw.profile.goals) ? raw.profile.goals : {}
+                    },
+                    settings: {
+                        ...def.settings,
+                        ...(raw.settings || {})
+                    }
+                };
+            }
+
+            function saveState() {
+                let serialized = '';
+                try {
+                    serialized = JSON.stringify(state);
+                } catch (err) {
+                    return;
+                }
+                const lsOk = writeLocalStorageSafe(serialized);
+                writeWindowNameSafe(serialized);
+                writeIndexedDBSafe(state);
+
+                const statusEl = document.getElementById('save-status-text');
+                const detailEl = document.getElementById('storage-detail-text');
+                if (statusEl) statusEl.textContent = lsOk ? 'Сохранено' : 'В сессии';
+                if (detailEl) {
+                    detailEl.textContent = lsOk
+                        ? 'Автосохранение активно (IndexedDB + localStorage + сессия)'
+                        : 'Работает в оперативной памяти сессии (хранилище браузера ограничено)';
+                }
+            }
+
+            /* =================================================================
+               3. УТИЛИТЫ И YOUTUBE API / ПАРСЕРЫ
+               ================================================================= */
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function formatDateRu(dateStr) {
+                if (!dateStr) return '';
+                const p = dateStr.split('-');
+                return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : dateStr;
+            }
+
+            function showToast(text, isError) {
+                const wrap = document.getElementById('toast-container');
+                if (!wrap) return;
+                const el = document.createElement('div');
+                el.className = 'toast' + (isError ? ' error' : '');
+                el.textContent = text;
+                wrap.appendChild(el);
+                setTimeout(function() {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.22s ease';
+                    setTimeout(function() { el.remove(); }, 240);
+                }, 2600);
+            }
+
+            function getSubject(id) {
+                return state.subjects.find(s => s.id === id) ||
+                       STANDARD_SUBJECTS.find(s => s.id === id) ||
+                       { id: id, name: 'Предмет', color: '#64748b' };
+            }
+
+            function extractYouTubeVideoId(url) {
+                if (!url) return null;
+                const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/) ||
+                          url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+                return m ? m[1] : null;
+            }
+
+            function extractYouTubePlaylistId(url) {
+                if (!url) return null;
+                const m = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                return m ? m[1] : null;
+            }
+
+            function getYouTubeThumb(videoId) {
+                return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '';
+            }
+
+            async function fetchSingleVideoTitle(url) {
+                const vid = extractYouTubeVideoId(url);
+                const canonical = vid ? `https://www.youtube.com/watch?v=${vid}` : url;
+                const endpoints = [
+                    `https://noembed.com/embed?url=${encodeURIComponent(canonical)}`,
+                    `https://www.youtube.com/oembed?url=${encodeURIComponent(canonical)}&format=json`
+                ];
+                for (let i = 0; i < endpoints.length; i++) {
+                    try {
+                        const res = await fetch(endpoints[i]);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data && data.title) return data.title.trim();
+                        }
+                    } catch (err) {}
+                }
+                return null;
+            }
+
+            async function fetchFullYouTubePlaylist(playlistId) {
+                const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`;
+                const pageUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`;
+                const videosMap = new Map();
+                let playlistTitle = 'Плейлист YouTube';
+
+                function addVideo(vid, title, thumb) {
+                    if (!vid || !/^[a-zA-Z0-9_-]{11}$/.test(vid)) return;
+                    if (!videosMap.has(vid)) {
+                        videosMap.set(vid, {
+                            videoId: vid,
+                            url: `https://www.youtube.com/watch?v=${vid}`,
+                            title: (title || '').trim(),
+                            thumbnail: thumb || getYouTubeThumb(vid)
+                        });
+                    } else if (title && !videosMap.get(vid).title) {
+                        videosMap.get(vid).title = title.trim();
+                    }
+                }
+
+                // Источник 1: api.rss2json.com
+                try {
+                    const r1 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+                    if (r1.ok) {
+                        const d1 = await r1.json();
+                        if (d1 && d1.status === 'ok' && Array.isArray(d1.items)) {
+                            if (d1.feed && d1.feed.title) playlistTitle = d1.feed.title.trim();
+                            d1.items.forEach(item => {
+                                const vid = extractYouTubeVideoId(item.link) || (item.guid ? item.guid.split(':').pop() : null);
+                                addVideo(vid, item.title, item.thumbnail);
+                            });
+                        }
+                    }
+                } catch (err) {}
+
+                // Источник 2: Прямой RSS XML через allorigins
+                try {
+                    const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+                    if (r2.ok) {
+                        const xml = await r2.text();
+                        const doc = new DOMParser().parseFromString(xml, 'text/xml');
+                        const fTitle = doc.querySelector('feed > title');
+                        if (fTitle && fTitle.textContent && playlistTitle === 'Плейлист YouTube') {
+                            playlistTitle = fTitle.textContent.trim();
+                        }
+                        doc.querySelectorAll('entry').forEach(entry => {
+                            const idNode = entry.getElementsByTagName('yt:videoId')[0];
+                            const linkNode = entry.querySelector('link');
+                            const titleNode = entry.querySelector('title');
+                            const vid = (idNode && idNode.textContent) ? idNode.textContent.trim() :
+                                        extractYouTubeVideoId(linkNode ? linkNode.getAttribute('href') : '');
+                            addVideo(vid, titleNode ? titleNode.textContent : '', '');
+                        });
+                    }
+                } catch (err) {}
+
+                // Источник 3: HTML-страница плейлиста для крупных списков (15-100+ видео)
+                try {
+                    const r3 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`);
+                    if (r3.ok) {
+                        const html = await r3.text();
+                        const ogMatch = html.match(/<meta property="og:title" content="([^"]+)"/i);
+                        if (ogMatch && ogMatch[1]) {
+                            playlistTitle = ogMatch[1].replace(/\s*-\s*YouTube$/i, '').trim();
+                        }
+                        const vidRegex = /"videoId":"([a-zA-Z0-9_-]{11})"/g;
+                        let m;
+                        while ((m = vidRegex.exec(html)) !== null) {
+                            addVideo(m[1], '', '');
+                        }
+                    }
+                } catch (err) {}
+
+                const list = Array.from(videosMap.values());
+                if (list.length === 0) {
+                    throw new Error('Не удалось автоматически прочитать плейлист. Проверьте открытый доступ или вставьте ссылки вручную ниже.');
+                }
+
+                for (let i = 0; i < list.length; i++) {
+                    if (!list[i].title) {
+                        const fetched = await fetchSingleVideoTitle(list[i].url);
+                        list[i].title = fetched || `Вебинар №${i + 1}`;
+                    }
+                }
+
+                return { title: playlistTitle, videos: list };
+            }
+
+            /* =================================================================
+               4. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ТЕМА ОФОРМЛЕНИЯ
+               ================================================================= */
+            function switchTab(tabName) {
+                const panel = document.getElementById('tab-' + tabName);
+                if (!panel) return;
+
+                state.activeTab = tabName;
+
+                document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+                panel.classList.add('active');
+
+                document.querySelectorAll('[data-tab]').forEach(btn => {
+                    if (btn.classList.contains('nav-tab-btn') || btn.classList.contains('desktop-tab-btn')) {
+                        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+                    }
+                });
+
+                saveState();
+                if (tabName === 'home') renderHome();
+                if (tabName === 'subjects') renderSubjects();
+                if (tabName === 'webinars') renderWebinars();
+                if (tabName === 'tests') renderTests();
+                if (tabName === 'planner') renderPlanner();
+                if (tabName === 'profile') renderProfile();
+            }
+
+            function applyVisualSettings() {
+                const theme = state.settings.theme || 'system';
+                const accent = state.settings.accent || 'indigo';
+                const compact = Boolean(state.settings.compact);
+
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.classList.toggle('compact', compact);
+                document.documentElement.setAttribute('data-accent', accent);
+
+                document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-theme-val') === theme;
+                    btn.className = 'btn btn-sm theme-choice-btn ' + (active ? 'btn-primary' : 'btn-outline');
+                });
+
+                document.querySelectorAll('.accent-choice-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-accent-val') === accent;
+                    btn.className = 'btn btn-sm accent-choice-btn ' + (active ? 'btn-soft' : 'btn-outline');
+                });
+
+                const switchEl = document.getElementById('compact-switch-pill');
+                if (switchEl) switchEl.classList.toggle('on', compact);
+            }
+
+            function syncSelectOptions() {
+                const subjOptions = state.subjects
+                    .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+                    .join('');
+                const allOptions = `<option value="all">Все предметы</option>` + subjOptions;
+
+                ['test-subject-input', 'modal-webinar-subject', 'modal-playlist-subject'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const prev = el.value;
+                    el.innerHTML = subjOptions;
+                    if (Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+                });
+
+                ['home-chart-subject', 'webinar-filter-subject', 'tests-filter-subject'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const prev = el.value;
+                    el.innerHTML = allOptions;
+                    if (Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+                });
+
+                const taskSubj = document.getElementById('task-subject-input');
+                if (taskSubj) {
+                    const prev = taskSubj.value;
+                    taskSubj.innerHTML = `<option value="">Без предмета</option>` + subjOptions;
+                    if (Array.from(taskSubj.options).some(o => o.value === prev)) taskSubj.value = prev;
+                }
+
+                const plSel = document.getElementById('modal-webinar-playlist');
+                if (plSel) {
+                    plSel.innerHTML = `<option value="">Без плейлиста (отдельный вебинар)</option>` +
+                        state.playlists.map(pl => `<option value="${escapeHtml(pl.id)}">${escapeHtml(pl.title)}</option>`).join('');
+                }
+            }
+
+            /* =================================================================
+               5. РЕНДЕР: ГЛАВНАЯ И SVG-ГРАФИК
+               ================================================================= */
+            function getAvatarHtml() {
+                return state.profile.photo
+                    ? `<img src="${state.profile.photo}" alt="Аватар">`
+                    : escapeHtml(state.profile.emoji || '🎓');
+            }
+
+            function renderHome() {
+                const name = state.profile.name;
+                const nick = state.profile.nickname;
+                const examDate = state.profile.examDate;
+
+                document.getElementById('home-greeting').textContent = name ? `Привет, ${name}!` : 'Привет!';
+                document.getElementById('header-sub-text').textContent = nick || 'Персональный трекер подготовки';
+                document.getElementById('home-avatar-box').innerHTML = getAvatarHtml();
+                document.getElementById('header-avatar-btn').innerHTML = getAvatarHtml();
+
+                const cdEl = document.getElementById('home-countdown');
+                if (examDate) {
+                    const today = new Date(getTodayStr() + 'T00:00:00');
+                    const target = new Date(examDate + 'T00:00:00');
+                    const days = Math.ceil((target - today) / 86400000);
+                    if (days > 0) cdEl.textContent = `⏳ До НМТ осталось: ${days} дн. (${formatDateRu(examDate)})`;
+                    else if (days === 0) cdEl.textContent = '🔥 Сегодня экзамен НМТ! Удачи!';
+                    else cdEl.textContent = `📅 Дата НМТ: ${formatDateRu(examDate)}`;
+                } else {
+                    cdEl.textContent = '📅 Укажи дату экзамена НМТ в профиле';
+                }
+
+                // Сводка вебинаров и задач на сегодня
+                const watchedCount = state.webinars.filter(w => w.watched).length;
+                document.getElementById('home-stat-webinars').textContent = `${watchedCount} / ${state.webinars.length}`;
+
+                const todayStr = getTodayStr();
+                const todayTasks = state.tasks.filter(t => doesTaskMatchDate(t, todayStr));
+                const todayDone = todayTasks.filter(t => isTaskDoneOnDate(t, todayStr)).length;
+                document.getElementById('home-stat-tasks').textContent = `${todayDone} / ${todayTasks.length}`;
+
+                // Лучшие результаты по каждому выбранному предмету
+                const bestScores = [];
+                const bestGrid = document.getElementById('home-best-grid');
+
+                bestGrid.innerHTML = state.subjects.map(subj => {
+                    const sTests = state.tests.filter(t => t.subjectId === subj.id);
+                    const bestTest = sTests.length
+                        ? sTests.reduce((max, cur) => cur.score > max.score ? cur : max, sTests[0])
+                        : null;
+                    const bestVal = bestTest ? bestTest.score : null;
+                    if (bestVal !== null) bestScores.push(bestVal);
+
+                    const goal = state.profile.goals[subj.id];
+                    const reached = bestVal !== null && goal && bestVal >= goal;
+                    const remain = (goal && bestVal !== null && bestVal < goal) ? (goal - bestVal) : null;
+
+                    let pct = 0;
+                    if (bestVal !== null) {
+                        pct = goal
+                            ? Math.min(100, Math.max(6, Math.round(((bestVal - 100) / Math.max(1, goal - 100)) * 100)))
+                            : Math.max(6, bestVal - 100);
+                    }
+
+                    return `
+                        <div class="best-card">
+                            <div class="best-card-top">
+                                <div class="dot-title">
+                                    <span class="color-dot" style="background:${subj.color}"></span>
+                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(subj.name)}</span>
+                                </div>
+                                ${reached ? `<span class="badge badge-mint">✓ Цель достигнута!</span>` : ''}
+                            </div>
+                            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">
+                                <div>
+                                    <span class="score-big">${bestVal !== null ? bestVal : '—'}</span>
+                                    <span style="font-size:11.5px;color:var(--text-sub);font-weight:700">/ 200</span>
+                                </div>
+                                ${goal ? `<span style="font-size:11.5px;font-weight:700;color:var(--text-sub)">Цель: ${goal}</span>` : ''}
+                            </div>
+                            ${goal ? `
+                                <div class="progress-track" style="margin-bottom:7px">
+                                    <div class="progress-fill ${reached ? 'mint' : ''}" style="width:${pct}%"></div>
+                                </div>
+                            ` : ''}
+                            <div style="font-size:11px;color:var(--text-sub);display:flex;justify-content:space-between;gap:6px">
+                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${bestTest && bestTest.note ? escapeHtml(bestTest.note) : (bestTest ? formatDateRu(bestTest.date) : 'Нет тестов')}</span>
+                                ${remain !== null ? `<span style="color:var(--accent-text);font-weight:700;flex-shrink:0">-${remain} б.</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('home-stat-avg').textContent = bestScores.length
+                    ? (bestScores.reduce((a, b) => a + b, 0) / bestScores.length).toFixed(1)
+                    : '—';
+
+                renderHomeChart();
+            }
+
+            function renderHomeChart() {
+                const container = document.getElementById('home-svg-chart');
+                if (!container) return;
+
+                const filterSubj = document.getElementById('home-chart-subject').value;
+                const items = state.tests
+                    .filter(t => filterSubj === 'all' || t.subjectId === filterSubj)
+                    .slice()
+                    .sort((a, b) => a.date.localeCompare(b.date));
+
+                if (items.length === 0) {
+                    container.innerHTML = `<div class="empty-state">Нет тестов для построения графика. Добавь результат во вкладке «Тесты».</div>`;
+                    return;
+                }
+
+                const W = 680;
+                const H = 220;
+                const padL = 38;
+                const padR = 20;
+                const padT = 22;
+                const padB = 30;
+                const plotW = W - padL - padR;
+                const plotH = H - padT - padB;
+
+                const levels = [100, 125, 150, 175, 200];
+                let gridSvg = '';
+                levels.forEach(val => {
+                    const y = padT + plotH - ((val - 100) / 100) * plotH;
+                    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-strong)" stroke-dasharray="${val === 100 || val === 200 ? '' : '4 4'}" stroke-width="1"/>`;
+                    gridSvg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="600" fill="var(--text-sub)">${val}</text>`;
+                });
+
+                const pts = items.map((t, idx) => {
+                    const x = items.length === 1 ? padL + plotW / 2 : padL + (idx / (items.length - 1)) * plotW;
+                    const y = padT + plotH - ((t.score - 100) / 100) * plotH;
+                    const color = getSubject(t.subjectId).color;
+                    return { x, y, score: t.score, date: t.date, color };
+                });
+
+                let areaSvg = '';
+                let lineSvg = '';
+                if (pts.length > 1) {
+                    const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+                    const areaPts = `${pts[0].x},${padT + plotH} ${poly} ${pts[pts.length - 1].x},${padT + plotH}`;
+                    areaSvg = `<polygon points="${areaPts}" fill="var(--accent)" opacity="0.10"/>`;
+                    lineSvg = `<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>`;
+                }
+
+                let dotsSvg = '';
+                pts.forEach((p, idx) => {
+                    const labelY = p.y - 10 < 14 ? p.y + 16 : p.y - 10;
+                    const shortDate = p.date.slice(5).split('-').reverse().join('.');
+                    dotsSvg += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="var(--bg-card)" stroke="${p.color}" stroke-width="3"/>`;
+                    dotsSvg += `<text x="${p.x}" y="${labelY}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text-main)">${p.score}</text>`;
+                    if (pts.length <= 9 || idx === 0 || idx === pts.length - 1 || idx % Math.ceil(pts.length / 7) === 0) {
+                        dotsSvg += `<text x="${p.x}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--text-sub)">${shortDate}</text>`;
+                    }
+                });
+
+                container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${gridSvg}${areaSvg}${lineSvg}${dotsSvg}</svg>`;
+            }
+
+            /* =================================================================
+               6. РЕНДЕР: ПРЕДМЕТЫ
+               ================================================================= */
+            function renderSubjects() {
+                document.getElementById('subjects-count-badge').textContent = `${state.subjects.length} выбрано`;
+
+                const chipsEl = document.getElementById('preset-subjects-chips');
+                chipsEl.innerHTML = STANDARD_SUBJECTS.map(std => {
+                    const active = state.subjects.some(s => s.id === std.id);
+                    return `
+                        <button type="button" class="chip-btn ${active ? 'selected' : ''}" data-action="toggle-subject" data-subject-id="${std.id}">
+                            <span>${active ? '✓' : '+'}</span>
+                            <span>${escapeHtml(std.name)}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const cardsEl = document.getElementById('subjects-cards-grid');
+                cardsEl.innerHTML = state.subjects.map(subj => {
+                    const sTests = state.tests.filter(t => t.subjectId === subj.id);
+                    const best = sTests.length ? Math.max(...sTests.map(t => t.score)) : null;
+                    const avg = sTests.length ? Math.round(sTests.reduce((a, b) => a + b.score, 0) / sTests.length) : null;
+                    const sWebs = state.webinars.filter(w => w.subjectId === subj.id);
+                    const watched = sWebs.filter(w => w.watched).length;
+                    const goal = state.profile.goals[subj.id];
+                    const isCustom = !STANDARD_SUBJECTS.some(s => s.id === subj.id);
+
+                    return `
+                        <div class="best-card">
+                            <div class="best-card-top">
+                                <div class="dot-title">
+                                    <span class="color-dot" style="background:${subj.color}"></span>
+                                    <span>${escapeHtml(subj.name)}</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    ${goal ? `<span class="badge badge-soft">Цель: ${goal}</span>` : ''}
+                                    ${isCustom ? `<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:11px" data-action="toggle-subject" data-subject-id="${escapeHtml(subj.id)}" title="Удалить курс">✕</button>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:8px">
+                                <div style="background:var(--bg-muted);padding:8px;border-radius:12px">
+                                    <div style="font-size:10.5px;color:var(--text-sub)">Рекорд</div>
+                                    <div style="font-size:14px;font-weight:800">${best !== null ? best : '—'}</div>
+                                </div>
+                                <div style="background:var(--bg-muted);padding:8px;border-radius:12px">
+                                    <div style="font-size:10.5px;color:var(--text-sub)">Средний</div>
+                                    <div style="font-size:14px;font-weight:800">${avg !== null ? avg : '—'}</div>
+                                </div>
+                                <div style="background:var(--bg-muted);padding:8px;border-radius:12px">
+                                    <div style="font-size:10.5px;color:var(--text-sub)">Вебинары</div>
+                                    <div style="font-size:14px;font-weight:800">${watched}/${sWebs.length}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            /* =================================================================
+               7. РЕНДЕР: ВЕБИНАРЫ И ПЛЕЙЛИСТЫ YOUTUBE
+               ================================================================= */
+            function renderWebinarItemHtml(w, insidePl) {
+                const subj = getSubject(w.subjectId);
+                return `
+                    <div class="webinar-item ${insidePl ? 'inside-pl' : ''}">
+                        <a ${w.url ? `href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer"` : ''} class="thumb-box" style="background:${subj.color}">
+                            ${w.thumbnail
+                                ? `<img src="${escapeHtml(w.thumbnail)}" alt="" onerror="this.style.display='none'">`
+                                : `<span style="font-size:18px">▶</span>`
+                            }
+                        </a>
+                        <div class="webinar-body">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                                ${!insidePl ? `<span class="subject-pill" style="background:${subj.color}">${escapeHtml(subj.name)}</span>` : '<span></span>'}
+                                <button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:11px" data-action="delete-webinar" data-id="${w.id}" title="Удалить">✕</button>
+                            </div>
+                            <div class="webinar-title ${w.watched ? 'watched' : ''}">${escapeHtml(w.title)}</div>
+                            <div class="webinar-actions">
+                                <button type="button" class="btn btn-sm ${w.watched ? 'btn-mint' : 'btn-outline'}" data-action="toggle-webinar" data-id="${w.id}">
+                                    ${w.watched ? '✓ Просмотрено' : '○ Не просмотрено'}
+                                </button>
+                                ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:var(--accent-text);text-decoration:none">Открыть ↗</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderWebinars() {
+                const subjFilter = document.getElementById('webinar-filter-subject').value;
+                const statusFilter = document.getElementById('webinar-filter-status').value;
+
+                const watchedAll = state.webinars.filter(w => w.watched).length;
+                document.getElementById('webinars-summary-badge').textContent = `Просмотрено ${watchedAll} из ${state.webinars.length}`;
+
+                function matches(w) {
+                    const okSubj = subjFilter === 'all' || w.subjectId === subjFilter;
+                    const okStat = statusFilter === 'all' ||
+                        (statusFilter === 'watched' && w.watched) ||
+                        (statusFilter === 'unwatched' && !w.watched);
+                    return okSubj && okStat;
+                }
+
+                let html = '';
+
+                state.playlists.forEach(pl => {
+                    const allPlWebs = state.webinars.filter(w => w.playlistId === pl.id);
+                    const filteredPlWebs = allPlWebs.filter(matches);
+
+                    if (subjFilter !== 'all' && pl.subjectId !== subjFilter && filteredPlWebs.length === 0) return;
+                    if (statusFilter !== 'all' && filteredPlWebs.length === 0) return;
+
+                    const subj = getSubject(pl.subjectId);
+                    const watchedCnt = allPlWebs.filter(w => w.watched).length;
+                    const totalCnt = allPlWebs.length;
+                    const pct = totalCnt > 0 ? Math.round((watchedCnt / totalCnt) * 100) : 0;
+                    const thumb = pl.thumbnail || (allPlWebs.find(x => x.thumbnail) || {}).thumbnail || '';
+
+                    html += `
+                        <div class="card">
+                            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:${pl.collapsed ? '0' : '12px'}">
+                                <div class="thumb-box" style="background:${subj.color};cursor:pointer" data-action="toggle-playlist" data-id="${pl.id}">
+                                    ${thumb ? `<img src="${escapeHtml(thumb)}" alt="" onerror="this.style.display='none'">` : `<span>☰</span>`}
+                                    <span class="thumb-badge">${totalCnt} видео</span>
+                                </div>
+                                <div style="flex:1;min-width:0">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                                        <span class="subject-pill" style="background:${subj.color}">${escapeHtml(subj.name)}</span>
+                                        <div style="display:flex;gap:5px">
+                                            <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:12px" data-action="toggle-playlist" data-id="${pl.id}" title="Свернуть/развернуть">${pl.collapsed ? '▼' : '▲'}</button>
+                                            <button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:12px" data-action="delete-playlist" data-id="${pl.id}" title="Удалить плейлист">✕</button>
+                                        </div>
+                                    </div>
+                                    <div style="font-size:14.5px;font-weight:800;margin:5px 0 8px;cursor:pointer" data-action="toggle-playlist" data-id="${pl.id}">${escapeHtml(pl.title)}</div>
+                                    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:5px">
+                                        <span style="color:var(--text-sub)">Просмотрено ${watchedCnt} из ${totalCnt}</span>
+                                        <span style="color:var(--accent-text)">${pct}%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill ${watchedCnt === totalCnt && totalCnt > 0 ? 'mint' : ''}" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            ${!pl.collapsed ? `
+                                <div style="border-top:1px solid var(--border-color);padding-top:11px">
+                                    ${filteredPlWebs.map(w => renderWebinarItemHtml(w, true)).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                const standalone = state.webinars
+                    .filter(w => !w.playlistId || !state.playlists.some(p => p.id === w.playlistId))
+                    .filter(matches);
+
+                standalone.forEach(w => {
+                    html += renderWebinarItemHtml(w, false);
+                });
+
+                document.getElementById('webinars-list-container').innerHTML = html ||
+                    `<div class="card empty-state">Вебинаров пока нет. Нажми «+ Вебинар» или «+ Плейлист YouTube» выше.</div>`;
+            }
+
+            /* =================================================================
+               8. РЕНДЕР: ТЕСТЫ (100–200)
+               ================================================================= */
+            function renderTests() {
+                const filterSubj = document.getElementById('tests-filter-subject').value;
+                const filtered = state.tests.filter(t => filterSubj === 'all' || t.subjectId === filterSubj);
+
+                document.getElementById('tests-total-count').textContent = filtered.length;
+                document.getElementById('tests-best-sub').textContent = filtered.length
+                    ? `Рекорд: ${Math.max(...filtered.map(t => t.score))} б.`
+                    : 'Рекорд: —';
+
+                const listEl = document.getElementById('tests-history-list');
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `<div class="empty-state">Записей о тестах пока нет.</div>`;
+                    return;
+                }
+
+                const bests = {};
+                state.tests.forEach(t => {
+                    if (!bests[t.subjectId] || t.score > bests[t.subjectId]) bests[t.subjectId] = t.score;
+                });
+
+                const sorted = filtered.slice().sort((a, b) => b.date.localeCompare(a.date));
+                listEl.innerHTML = sorted.map(t => {
+                    const subj = getSubject(t.subjectId);
+                    const goal = state.profile.goals[t.subjectId];
+                    const isGoal = goal && t.score >= goal;
+                    const isBest = bests[t.subjectId] === t.score;
+
+                    return `
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:16px;background:var(--bg-muted);margin-bottom:9px">
+                            <div style="min-width:0;flex:1">
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+                                    <span class="subject-pill" style="background:${subj.color}">${escapeHtml(subj.name)}</span>
+                                    <span style="font-size:11.5px;color:var(--text-sub)">${formatDateRu(t.date)}</span>
+                                    ${isBest ? `<span class="badge badge-soft">★ Рекорд</span>` : ''}
+                                    ${isGoal ? `<span class="badge badge-mint">✓ Цель ${goal}+</span>` : ''}
+                                </div>
+                                <div style="font-size:13.5px;font-weight:700">${t.note ? escapeHtml(t.note) : 'Пробный тест НМТ'}</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+                                <div style="padding:7px 12px;border-radius:13px;background:var(--accent-soft);color:var(--accent-text);border:1px solid var(--accent-border);font-size:17px;font-weight:900">
+                                    ${t.score}
+                                </div>
+                                <button type="button" class="icon-btn danger" data-action="delete-test" data-id="${t.id}" title="Удалить">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            /* =================================================================
+               9. РЕНДЕР: ПЛАНЕР (MICROSOFT TO DO)
+               ================================================================= */
+            function doesTaskMatchDate(task, dateStr) {
+                const rep = task.repeat || 'none';
+                const start = task.date || getTodayStr();
+                if (rep === 'none') return start === dateStr;
+                if (dateStr < start) return false;
+
+                const d = new Date(dateStr + 'T00:00:00');
+                const wd = d.getDay();
+                if (rep === 'daily') return true;
+                if (rep === 'weekdays') return wd >= 1 && wd <= 5;
+                if (rep === 'weekly') {
+                    const startWd = new Date(start + 'T00:00:00').getDay();
+                    return startWd === wd;
+                }
+                return start === dateStr;
+            }
+
+            function isTaskDoneOnDate(task, dateStr) {
+                return Array.isArray(task.completedDates) && task.completedDates.indexOf(dateStr) >= 0;
+            }
+
+            function formatPrettyDateRu(dateStr) {
+                const d = new Date(dateStr + 'T00:00:00');
+                const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+                const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+                return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+            }
+
+            function renderPlanner() {
+                const activeDate = plannerSelectedDate || getTodayStr();
+                const todayStr = getTodayStr();
+
+                const picker = document.getElementById('planner-date-picker');
+                if (picker && picker.value !== activeDate) picker.value = activeDate;
+                const addDate = document.getElementById('task-date-input');
+                if (addDate && !addDate.value) addDate.value = activeDate;
+
+                document.querySelectorAll('.pill-btn[data-pfilter]').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-pfilter') === plannerFilter);
+                });
+
+                document.getElementById('planner-heading').textContent = activeDate === todayStr ? 'Мой день' : 'План на дату';
+                document.getElementById('planner-date-pretty').textContent = formatPrettyDateRu(activeDate);
+
+                let list = [];
+                if (plannerFilter === 'important') {
+                    list = state.tasks.filter(t => t.important);
+                } else if (plannerFilter === 'recurring') {
+                    list = state.tasks.filter(t => t.repeat && t.repeat !== 'none');
+                } else if (plannerFilter === 'all') {
+                    list = state.tasks.slice();
+                } else {
+                    list = state.tasks.filter(t => doesTaskMatchDate(t, activeDate));
+                }
+
+                const doneCnt = list.filter(t => isTaskDoneOnDate(t, activeDate)).length;
+                document.getElementById('planner-day-counter').textContent = `${doneCnt} / ${list.length}`;
+
+                const container = document.getElementById('planner-tasks-container');
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="card empty-state">Задач по выбранному фильтру пока нет. Добавь первую задачу выше!</div>`;
+                    return;
+                }
+
+                const repeatLabels = {
+                    daily: '🔁 Ежедневно',
+                    weekdays: '🔁 По будням',
+                    weekly: '🔁 Еженедельно'
+                };
+
+                const sorted = list.slice().sort((a, b) => {
+                    const ad = isTaskDoneOnDate(a, activeDate) ? 1 : 0;
+                    const bd = isTaskDoneOnDate(b, activeDate) ? 1 : 0;
+                    return ad - bd;
+                });
+
+                container.innerHTML = sorted.map(t => {
+                    const done = isTaskDoneOnDate(t, activeDate);
+                    const subj = t.subjectId ? getSubject(t.subjectId) : null;
+                    const repText = repeatLabels[t.repeat] || '';
+
+                    return `
+                        <div class="task-card">
+                            <div style="display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1">
+                                <button type="button" class="task-check ${done ? 'done' : ''}" data-action="toggle-task-done" data-id="${t.id}" data-date="${activeDate}">✓</button>
+                                <div style="min-width:0;flex:1">
+                                    <div class="task-title ${done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center">
+                                        ${subj ? `<span class="subject-pill" style="background:${subj.color}">${escapeHtml(subj.name)}</span>` : ''}
+                                        ${repText ? `<span class="badge badge-soft">${repText}</span>` : `<span style="font-size:11px;color:var(--text-sub)">${formatDateRu(t.date)}</span>`}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                                <button type="button" class="star-btn ${t.important ? 'starred' : ''}" data-action="toggle-task-star" data-id="${t.id}" title="Важное">${t.important ? '★' : '☆'}</button>
+                                <button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:11px" data-action="delete-task" data-id="${t.id}" title="Удалить">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            /* =================================================================
+               10. РЕНДЕР: ПРОФИЛЬ И ЦЕЛИ
+               ================================================================= */
+            function renderProfile() {
+                document.getElementById('profile-name-input').value = state.profile.name || '';
+                document.getElementById('profile-nick-input').value = state.profile.nickname || '';
+                document.getElementById('profile-exam-input').value = state.profile.examDate || '';
+                document.getElementById('profile-avatar-preview').innerHTML = getAvatarHtml();
+                document.getElementById('profile-clear-photo-btn').classList.toggle('hidden', !state.profile.photo);
+
+                document.getElementById('emoji-avatars-row').innerHTML = EMOJI_AVATARS.map(em => {
+                    const active = !state.profile.photo && state.profile.emoji === em;
+                    return `<button type="button" class="chip-btn ${active ? 'selected' : ''}" style="padding:5px 10px;font-size:16px" data-action="select-emoji" data-emoji="${em}">${em}</button>`;
+                }).join('');
+
+                const goalsEl = document.getElementById('profile-goals-list');
+                goalsEl.innerHTML = state.subjects.map(subj => {
+                    const target = state.profile.goals[subj.id] || '';
+                    const sTests = state.tests.filter(t => t.subjectId === subj.id);
+                    const best = sTests.length ? Math.max(...sTests.map(t => t.score)) : null;
+                    const reached = target && best !== null && best >= target;
+
+                    return `
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:15px;background:var(--bg-muted);margin-bottom:8px;border:1px solid ${reached ? 'var(--mint-border)' : 'transparent'}">
+                            <div style="min-width:0;flex:1">
+                                <div class="dot-title" style="margin-bottom:3px">
+                                    <span class="color-dot" style="background:${subj.color}"></span>
+                                    <span>${escapeHtml(subj.name)}</span>
+                                </div>
+                                <div style="font-size:11.5px;color:var(--text-sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                                    <span>Рекорд: <strong>${best !== null ? best + ' б.' : 'нет тестов'}</strong></span>
+                                    ${reached ? `<span class="badge badge-mint">✓ Цель достигнута!</span>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                                <input type="number" class="input" min="100" max="200" step="1" value="${target}" placeholder="190" style="width:76px;padding:7px;text-align:center;font-weight:800" data-goal-subject="${escapeHtml(subj.id)}">
+                                <span style="font-size:12px;color:var(--text-sub);font-weight:700">б.</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderAll() {
+                syncSelectOptions();
+                renderHome();
+                renderSubjects();
+                renderWebinars();
+                renderTests();
+                renderPlanner();
+                renderProfile();
+            }
+
+            /* =================================================================
+               11. ГЛОБАЛЬНОЕ ДЕЛЕГИРОВАНИЕ СОБЫТИЙ (CLICK / SUBMIT / CHANGE / INPUT)
+               ================================================================= */
+            document.addEventListener('click', async function(e) {
+                // 1. Переключение вкладок по data-tab
+                const tabBtn = e.target.closest('[data-tab]');
+                if (tabBtn) {
+                    const tab = tabBtn.getAttribute('data-tab');
+                    if (tab) switchTab(tab);
+                    return;
+                }
+
+                // 2. Закрытие модалки при клике на затемненный фон
+                if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+                    e.target.classList.remove('open');
+                    return;
+                }
+
+                // 3. Обработка действий по data-action
+                const actEl = e.target.closest('[data-action]');
+                if (!actEl) return;
+                const action = actEl.getAttribute('data-action');
+
+                if (action === 'close-modal') {
+                    const mId = actEl.getAttribute('data-modal-id');
+                    const mEl = document.getElementById(mId);
+                    if (mEl) mEl.classList.remove('open');
+                    return;
+                }
+
+                if (action === 'open-webinar-modal') {
+                    document.getElementById('modal-webinar-url').value = '';
+                    document.getElementById('modal-webinar-title').value = '';
+                    document.getElementById('modal-webinar-watched').value = 'false';
+                    document.getElementById('modal-webinar-preview').classList.add('hidden');
+                    document.getElementById('modal-yt-status').textContent = '';
+                    syncSelectOptions();
+                    document.getElementById('modal-webinar').classList.add('open');
+                    return;
+                }
+
+                if (action === 'open-playlist-modal') {
+                    document.getElementById('modal-playlist-url').value = '';
+                    document.getElementById('manual-pl-name').value = '';
+                    document.getElementById('manual-pl-urls').value = '';
+                    syncSelectOptions();
+                    document.getElementById('modal-playlist').classList.add('open');
+                    return;
+                }
+
+                if (action === 'toggle-manual-playlist') {
+                    document.getElementById('manual-playlist-area').classList.toggle('hidden');
+                    return;
+                }
+
+                if (action === 'toggle-subject') {
+                    const sId = actEl.getAttribute('data-subject-id');
+                    const idx = state.subjects.findIndex(s => s.id === sId);
+                    if (idx >= 0) {
+                        if (state.subjects.length <= 1) {
+                            showToast('Оставь хотя бы один активный предмет', true);
+                            return;
+                        }
+                        state.subjects.splice(idx, 1);
+                    } else {
+                        const std = STANDARD_SUBJECTS.find(s => s.id === sId);
+                        if (std) state.subjects.push({ id: std.id, name: std.name, color: std.color });
+                    }
+                    saveState();
+                    renderAll();
+                    return;
+                }
+
+                if (action === 'toggle-webinar') {
+                    const id = actEl.getAttribute('data-id');
+                    const item = state.webinars.find(w => w.id === id);
+                    if (item) {
+                        item.watched = !item.watched;
+                        saveState();
+                        renderAll();
+                    }
+                    return;
+                }
+
+                if (action === 'delete-webinar') {
+                    const id = actEl.getAttribute('data-id');
+                    state.webinars = state.webinars.filter(w => w.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast('Вебинар удален');
+                    return;
+                }
+
+                if (action === 'toggle-playlist') {
+                    const id = actEl.getAttribute('data-id');
+                    const pl = state.playlists.find(p => p.id === id);
+                    if (pl) {
+                        pl.collapsed = !pl.collapsed;
+                        saveState();
+                        renderWebinars();
+                    }
+                    return;
+                }
+
+                if (action === 'delete-playlist') {
+                    const id = actEl.getAttribute('data-id');
+                    state.playlists = state.playlists.filter(p => p.id !== id);
+                    state.webinars = state.webinars.filter(w => w.playlistId !== id);
+                    saveState();
+                    renderAll();
+                    showToast('Плейлист удален');
+                    return;
+                }
+
+                if (action === 'fetch-yt-playlist') {
+                    const url = document.getElementById('modal-playlist-url').value.trim();
+                    const subjId = document.getElementById('modal-playlist-subject').value;
+                    const ytPlId = extractYouTubePlaylistId(url);
+                    if (!ytPlId) {
+                        showToast('Вставь ссылку на плейлист YouTube с параметром list=...', true);
+                        return;
+                    }
+                    actEl.disabled = true;
+                    actEl.textContent = 'Загрузка всех видео плейлиста...';
+                    try {
+                        const res = await fetchFullYouTubePlaylist(ytPlId);
+                        const internalId = 'pl_' + Date.now();
+                        state.playlists.unshift({
+                            id: internalId,
+                            title: res.title,
+                            subjectId: subjId,
+                            thumbnail: res.videos[0] ? res.videos[0].thumbnail : '',
+                            collapsed: false
+                        });
+                        res.videos.forEach((v, i) => {
+                            state.webinars.push({
+                                id: `web_${Date.now()}_${i}`,
+                                subjectId: subjId,
+                                playlistId: internalId,
+                                title: v.title,
+                                url: v.url,
+                                videoId: v.videoId,
+                                thumbnail: v.thumbnail,
+                                watched: false
+                            });
+                        });
+                        saveState();
+                        document.getElementById('modal-playlist').classList.remove('open');
+                        renderAll();
+                        showToast(`Плейлист создан: загружено ${res.videos.length} видео`);
+                    } catch (err) {
+                        showToast(err.message || 'Ошибка загрузки плейлиста', true);
+                    } finally {
+                        actEl.disabled = false;
+                        actEl.textContent = 'Загрузить плейлист автоматически';
+                    }
+                    return;
+                }
+
+                if (action === 'create-manual-playlist') {
+                    const subjId = document.getElementById('modal-playlist-subject').value;
+                    const plTitle = document.getElementById('manual-pl-name').value.trim() || 'Плейлист вебинаров';
+                    const lines = document.getElementById('manual-pl-urls').value.split('\n').map(s => s.trim()).filter(Boolean);
+                    if (!lines.length) {
+                        showToast('Вставь хотя бы одну ссылку на видео', true);
+                        return;
+                    }
+                    actEl.disabled = true;
+                    actEl.textContent = 'Подгружаем названия видео...';
+                    const internalId = 'pl_' + Date.now();
+                    const added = [];
+                    for (let i = 0; i < lines.length; i++) {
+                        const vid = extractYouTubeVideoId(lines[i]);
+                        const title = await fetchSingleVideoTitle(lines[i]);
+                        added.push({
+                            id: `web_${Date.now()}_${i}`,
+                            subjectId: subjId,
+                            playlistId: internalId,
+                            title: title || `Вебинар №${i + 1}`,
+                            url: lines[i],
+                            videoId: vid,
+                            thumbnail: vid ? getYouTubeThumb(vid) : '',
+                            watched: false
+                        });
+                    }
+                    state.playlists.unshift({
+                        id: internalId,
+                        title: plTitle,
+                        subjectId: subjId,
+                        thumbnail: (added.find(x => x.thumbnail) || {}).thumbnail || '',
+                        collapsed: false
+                    });
+                    state.webinars.push(...added);
+                    actEl.disabled = false;
+                    actEl.textContent = 'Создать плейлист из списка ссылок';
+                    saveState();
+                    document.getElementById('modal-playlist').classList.remove('open');
+                    renderAll();
+                    showToast(`Создан плейлист (${added.length} видео)`);
+                    return;
+                }
+
+                if (action === 'delete-test') {
+                    const id = actEl.getAttribute('data-id');
+                    state.tests = state.tests.filter(t => t.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast('Запись о тесте удалена');
+                    return;
+                }
+
+                if (action === 'planner-prev-day' || action === 'planner-next-day') {
+                    const delta = action === 'planner-prev-day' ? -1 : 1;
+                    const d = new Date((plannerSelectedDate || getTodayStr()) + 'T00:00:00');
+                    d.setDate(d.getDate() + delta);
+                    const y = d.getFullYear();
+                    const m = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    plannerSelectedDate = `${y}-${m}-${day}`;
+                    document.getElementById('planner-date-picker').value = plannerSelectedDate;
+                    document.getElementById('task-date-input').value = plannerSelectedDate;
+                    renderPlanner();
+                    return;
+                }
+
+                if (action === 'planner-today') {
+                    plannerSelectedDate = getTodayStr();
+                    document.getElementById('planner-date-picker').value = plannerSelectedDate;
+                    document.getElementById('task-date-input').value = plannerSelectedDate;
+                    renderPlanner();
+                    return;
+                }
+
+                if (action === 'planner-filter') {
+                    plannerFilter = actEl.getAttribute('data-pfilter') || 'day';
+                    renderPlanner();
+                    return;
+                }
+
+                if (action === 'toggle-new-star') {
+                    newTaskStarred = !newTaskStarred;
+                    actEl.textContent = newTaskStarred ? '★' : '☆';
+                    actEl.style.color = newTaskStarred ? '#f59e0b' : 'var(--text-main)';
+                    return;
+                }
+
+                if (action === 'toggle-task-done') {
+                    const id = actEl.getAttribute('data-id');
+                    const dStr = actEl.getAttribute('data-date');
+                    const task = state.tasks.find(t => t.id === id);
+                    if (task) {
+                        if (!Array.isArray(task.completedDates)) task.completedDates = [];
+                        const idx = task.completedDates.indexOf(dStr);
+                        if (idx >= 0) task.completedDates.splice(idx, 1);
+                        else task.completedDates.push(dStr);
+                        saveState();
+                        renderAll();
+                    }
+                    return;
+                }
+
+                if (action === 'toggle-task-star') {
+                    const id = actEl.getAttribute('data-id');
+                    const task = state.tasks.find(t => t.id === id);
+                    if (task) {
+                        task.important = !task.important;
+                        saveState();
+                        renderPlanner();
+                    }
+                    return;
+                }
+
+                if (action === 'delete-task') {
+                    const id = actEl.getAttribute('data-id');
+                    state.tasks = state.tasks.filter(t => t.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast('Задача удалена');
+                    return;
+                }
+
+                if (action === 'select-emoji') {
+                    state.profile.emoji = actEl.getAttribute('data-emoji') || '🎓';
+                    state.profile.photo = '';
+                    saveState();
+                    renderAll();
+                    return;
+                }
+
+                if (action === 'clear-photo') {
+                    state.profile.photo = '';
+                    saveState();
+                    renderAll();
+                    return;
+                }
+
+                if (action === 'set-theme') {
+                    state.settings.theme = actEl.getAttribute('data-theme-val') || 'system';
+                    applyVisualSettings();
+                    saveState();
+                    return;
+                }
+
+                if (action === 'set-accent') {
+                    state.settings.accent = actEl.getAttribute('data-accent-val') || 'indigo';
+                    applyVisualSettings();
+                    saveState();
+                    renderHomeChart();
+                    return;
+                }
+
+                if (action === 'toggle-compact') {
+                    state.settings.compact = !state.settings.compact;
+                    applyVisualSettings();
+                    saveState();
+                    return;
+                }
+
+                if (action === 'restore-excel') {
+                    let added = 0;
+                    EXCEL_TESTS.forEach(seed => {
+                        const exists = state.tests.some(t =>
+                            t.id === seed.id ||
+                            (t.subjectId === seed.subjectId && t.score === seed.score && t.date === seed.date && (t.note || '') === seed.note)
+                        );
+                        if (!exists) {
+                            state.tests.push({ ...seed });
+                            added++;
+                        }
+                    });
+                    ['uk', 'math', 'history', 'physics'].forEach(reqId => {
+                        if (!state.subjects.some(s => s.id === reqId)) {
+                            const std = STANDARD_SUBJECTS.find(s => s.id === reqId);
+                            if (std) state.subjects.push({ id: std.id, name: std.name, color: std.color });
+                        }
+                    });
+                    saveState();
+                    renderAll();
+                    showToast(added > 0 ? `Восстановлено тестов из Excel: ${added}` : 'Все 11 тестов из Excel уже загружены');
+                    return;
+                }
+
+                if (action === 'export-json') {
+                    try {
+                        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `nmt-tracker-${getTodayStr()}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showToast('Резервная копия JSON скачана');
+                    } catch (err) {
+                        showToast('Ошибка при экспорте файла', true);
+                    }
+                }
+            });
+
+            // Обработка отправки форм
+            document.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const form = e.target;
+
+                if (form.id === 'form-custom-subject') {
+                    const nameInput = document.getElementById('custom-subject-name');
+                    const colorInput = document.getElementById('custom-subject-color');
+                    const name = nameInput.value.trim();
+                    if (!name) return;
+                    if (state.subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+                        showToast('Такой предмет уже добавлен', true);
+                        return;
+                    }
+                    state.subjects.push({
+                        id: 'subj_' + Date.now(),
+                        name: name,
+                        color: colorInput.value || '#0284c7'
+                    });
+                    nameInput.value = '';
+                    saveState();
+                    renderAll();
+                    showToast(`Предмет «${name}» добавлен`);
+                    return;
+                }
+
+                if (form.id === 'form-single-webinar') {
+                    const url = document.getElementById('modal-webinar-url').value.trim();
+                    const title = document.getElementById('modal-webinar-title').value.trim();
+                    const subjectId = document.getElementById('modal-webinar-subject').value;
+                    const watched = document.getElementById('modal-webinar-watched').value === 'true';
+                    const playlistId = document.getElementById('modal-webinar-playlist').value || null;
+                    if (!title || !subjectId) return;
+
+                    const vid = extractYouTubeVideoId(url);
+                    state.webinars.unshift({
+                        id: 'web_' + Date.now(),
+                        subjectId: subjectId,
+                        playlistId: playlistId,
+                        title: title,
+                        url: url,
+                        videoId: vid,
+                        thumbnail: vid ? getYouTubeThumb(vid) : '',
+                        watched: watched
+                    });
+                    saveState();
+                    document.getElementById('modal-webinar').classList.remove('open');
+                    renderAll();
+                    showToast('Вебинар сохранен!');
+                    return;
+                }
+
+                if (form.id === 'form-add-test') {
+                    const subjectId = document.getElementById('test-subject-input').value;
+                    const score = parseInt(document.getElementById('test-score-input').value, 10);
+                    const date = document.getElementById('test-date-input').value || getTodayStr();
+                    const note = document.getElementById('test-note-input').value.trim();
+
+                    if (!subjectId || isNaN(score) || score < 100 || score > 200) {
+                        showToast('Введи итоговый балл по шкале от 100 до 200', true);
+                        return;
+                    }
+
+                    state.tests.unshift({
+                        id: 'test_' + Date.now(),
+                        subjectId: subjectId,
+                        score: score,
+                        date: date,
+                        note: note
+                    });
+                    document.getElementById('test-score-input').value = '';
+                    document.getElementById('test-note-input').value = '';
+                    saveState();
+                    renderAll();
+
+                    const goal = state.profile.goals[subjectId];
+                    if (goal && score >= goal) {
+                        showToast(`🎉 Цель ${goal}+ по предмету «${getSubject(subjectId).name}» достигнута!`);
+                    } else {
+                        showToast('Результат теста сохранен!');
+                    }
+                    return;
+                }
+
+                if (form.id === 'form-add-task') {
+                    const titleInput = document.getElementById('task-title-input');
+                    const subjInput = document.getElementById('task-subject-input');
+                    const dateInput = document.getElementById('task-date-input');
+                    const repeatInput = document.getElementById('task-repeat-input');
+                    const title = titleInput.value.trim();
+                    if (!title) return;
+
+                    const tDate = dateInput.value || plannerSelectedDate || getTodayStr();
+                    state.tasks.unshift({
+                        id: 'task_' + Date.now(),
+                        title: title,
+                        subjectId: subjInput.value || '',
+                        date: tDate,
+                        repeat: repeatInput.value || 'none',
+                        important: newTaskStarred,
+                        completedDates: []
+                    });
+
+                    titleInput.value = '';
+                    newTaskStarred = false;
+                    const starBtn = document.getElementById('task-star-toggle');
+                    starBtn.textContent = '☆';
+                    starBtn.style.color = 'var(--text-main)';
+                    plannerSelectedDate = tDate;
+
+                    saveState();
+                    renderAll();
+                    showToast('Задача добавлена в планер');
+                }
+            });
+
+            // Обработка ввода текста (живой превью YouTube и автосохранение имени профиля)
+            document.addEventListener('input', function(e) {
+                const target = e.target;
+
+                if (target.id === 'modal-webinar-url') {
+                    clearTimeout(ytPreviewTimer);
+                    const trimmed = target.value.trim();
+                    const vid = extractYouTubeVideoId(trimmed);
+                    const previewWrap = document.getElementById('modal-webinar-preview');
+                    const thumbImg = document.getElementById('modal-webinar-thumb');
+                    const statusSpan = document.getElementById('modal-yt-status');
+
+                    if (vid) {
+                        thumbImg.src = getYouTubeThumb(vid);
+                        previewWrap.classList.remove('hidden');
+                    } else {
+                        previewWrap.classList.add('hidden');
+                    }
+
+                    if (!trimmed) {
+                        statusSpan.textContent = '';
+                        return;
+                    }
+
+                    ytPreviewTimer = setTimeout(async function() {
+                        if (!vid && trimmed.indexOf('http') !== 0) return;
+                        statusSpan.textContent = '(подгружаем название...)';
+                        const title = await fetchSingleVideoTitle(trimmed);
+                        if (title) {
+                            document.getElementById('modal-webinar-title').value = title;
+                            statusSpan.textContent = '✓ подгружено с YouTube';
+                        } else {
+                            statusSpan.textContent = '';
+                        }
+                    }, 380);
+                    return;
+                }
+
+                if (target.id === 'profile-name-input' || target.id === 'profile-nick-input') {
+                    state.profile.name = document.getElementById('profile-name-input').value.trim();
+                    state.profile.nickname = document.getElementById('profile-nick-input').value.trim();
+                    saveState();
+                    renderHome();
+                }
+            });
+
+            // Обработка изменений select, date, file и целевых баллов
+            document.addEventListener('change', function(e) {
+                const target = e.target;
+                const changeType = target.getAttribute('data-change');
+
+                if (changeType === 'home-chart') {
+                    renderHomeChart();
+                    return;
+                }
+                if (changeType === 'filter-webinars') {
+                    renderWebinars();
+                    return;
+                }
+                if (changeType === 'filter-tests') {
+                    renderTests();
+                    return;
+                }
+                if (changeType === 'planner-date') {
+                    plannerSelectedDate = target.value || getTodayStr();
+                    document.getElementById('task-date-input').value = plannerSelectedDate;
+                    renderPlanner();
+                    return;
+                }
+
+                if (target.id === 'profile-exam-input') {
+                    state.profile.examDate = target.value;
+                    saveState();
+                    renderHome();
+                    return;
+                }
+
+                const goalSubj = target.getAttribute('data-goal-subject');
+                if (goalSubj) {
+                    const num = parseInt(target.value, 10);
+                    if (isNaN(num) || num < 100 || num > 200) {
+                        delete state.profile.goals[goalSubj];
+                    } else {
+                        state.profile.goals[goalSubj] = num;
+                    }
+                    saveState();
+                    renderProfile();
+                    renderHome();
+                    renderTests();
+                    return;
+                }
+
+                if (target.id === 'input-profile-photo') {
+                    const file = target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 128;
+                            canvas.height = 128;
+                            const ctx = canvas.getContext('2d');
+                            const side = Math.min(img.width, img.height);
+                            const sx = (img.width - side) / 2;
+                            const sy = (img.height - side) / 2;
+                            ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
+                            state.profile.photo = canvas.toDataURL('image/jpeg', 0.82);
+                            saveState();
+                            renderAll();
+                            showToast('Фото профиля обновлено');
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                    target.value = '';
+                    return;
+                }
+
+                if (target.id === 'input-import-json') {
+                    const file = target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        try {
+                            const parsed = JSON.parse(ev.target.result);
+                            state = normalizeState(parsed);
+                            saveState();
+                            applyVisualSettings();
+                            renderAll();
+                            switchTab(state.activeTab || 'home');
+                            showToast('Резервная копия JSON успешно загружена!');
+                        } catch (err) {
+                            showToast('Ошибка: некорректный файл JSON', true);
+                        } finally {
+                            target.value = '';
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            /* =================================================================
+               12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+               ================================================================= */
+            async function bootstrap() {
+                let loaded = readLocalStorageSafe();
+                if (!loaded) loaded = await readIndexedDBSafe();
+                if (!loaded) loaded = readWindowNameSafe();
+
+                state = normalizeState(loaded);
+                applyVisualSettings();
+
+                const today = getTodayStr();
+                document.getElementById('test-date-input').value = today;
+                document.getElementById('planner-date-picker').value = today;
+                document.getElementById('task-date-input').value = today;
+
+                saveState();
+                renderAll();
+                switchTab(state.activeTab || 'home');
+            }
+
+            window.addEventListener('beforeunload', saveState);
+            window.addEventListener('pagehide', saveState);
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootstrap);
+            } else {
+                bootstrap();
+            }
+        })();
+    </script>
+</body>
+</html>
