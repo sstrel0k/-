@@ -1617,6 +1617,29 @@
         </div>
     </div>
 
+    <!-- ===================================================================
+         МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ВИДЕО В СУЩЕСТВУЮЩИЙ ПЛЕЙЛИСТ (1 ИЛИ ПАКЕТОМ)
+         =================================================================== -->
+    <div id="modal-add-to-playlist" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Добавить видео в плейлист</div>
+                    <div class="section-sub" id="modal-target-playlist-title">Плейлист</div>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-modal" data-modal-id="modal-add-to-playlist">✕</button>
+            </div>
+            <input type="hidden" id="modal-target-playlist-id" value="">
+            <div class="field-group">
+                <label class="field-label">Ссылки на видео YouTube (одна или много — по одной на строку) *</label>
+                <textarea id="modal-append-pl-urls" class="textarea" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;Можно вставить сразу 20, 50 или 100 ссылок"></textarea>
+            </div>
+            <button type="button" id="btn-append-to-playlist" class="btn btn-primary btn-full" data-action="submit-append-playlist">
+                Добавить все видео в плейлист
+            </button>
+        </div>
+    </div>
+
     <script>
         (function() {
             'use strict';
@@ -1907,84 +1930,210 @@
                 return null;
             }
 
+            /**
+             * Извлекает сбалансированный JSON-объект из HTML по маркеру (например, ytInitialData)
+             */
+            function extractBalancedJsonObject(html, marker) {
+                const markerIdx = html.indexOf(marker);
+                if (markerIdx === -1) return null;
+                const startBrace = html.indexOf('{', markerIdx);
+                if (startBrace === -1) return null;
+
+                let depth = 0;
+                let inString = false;
+                let escapeNext = false;
+
+                for (let i = startBrace; i < html.length; i++) {
+                    const ch = html[i];
+                    if (escapeNext) {
+                        escapeNext = false;
+                        continue;
+                    }
+                    if (ch === '\\' && inString) {
+                        escapeNext = true;
+                        continue;
+                    }
+                    if (ch === '"') {
+                        inString = !inString;
+                        continue;
+                    }
+                    if (!inString) {
+                        if (ch === '{') depth++;
+                        else if (ch === '}') {
+                            depth--;
+                            if (depth === 0) {
+                                try {
+                                    return JSON.parse(html.slice(startBrace, i + 1));
+                                } catch (e) {
+                                    return null;
+                                }
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            /**
+             * Рекурсивный обход ytInitialData для сбора всех playlistVideoRenderer без ограничения 10-15 видео
+             */
+            function collectRenderersFromYtData(node, addVideoFn) {
+                if (!node || typeof node !== 'object') return;
+                if (Array.isArray(node)) {
+                    for (let i = 0; i < node.length; i++) {
+                        collectRenderersFromYtData(node[i], addVideoFn);
+                    }
+                    return;
+                }
+                if (node.playlistVideoRenderer && typeof node.playlistVideoRenderer === 'object') {
+                    const r = node.playlistVideoRenderer;
+                    const vid = r.videoId;
+                    let title = '';
+                    if (r.title) {
+                        if (typeof r.title.simpleText === 'string') {
+                            title = r.title.simpleText;
+                        } else if (Array.isArray(r.title.runs)) {
+                            title = r.title.runs.map(part => part.text || '').join('');
+                        }
+                    }
+                    let thumb = '';
+                    if (r.thumbnail && Array.isArray(r.thumbnail.thumbnails) && r.thumbnail.thumbnails.length) {
+                        thumb = r.thumbnail.thumbnails[r.thumbnail.thumbnails.length - 1].url || '';
+                    }
+                    addVideoFn(vid, title, thumb);
+                }
+                const keys = Object.keys(node);
+                for (let i = 0; i < keys.length; i++) {
+                    collectRenderersFromYtData(node[keys[i]], addVideoFn);
+                }
+            }
+
             async function fetchFullYouTubePlaylist(playlistId) {
+                const pageUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ru`;
                 const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`;
-                const pageUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`;
                 const videosMap = new Map();
                 let playlistTitle = 'Плейлист YouTube';
 
                 function addVideo(vid, title, thumb) {
                     if (!vid || !/^[a-zA-Z0-9_-]{11}$/.test(vid)) return;
+                    const cleanTitle = (title || '').trim();
                     if (!videosMap.has(vid)) {
                         videosMap.set(vid, {
                             videoId: vid,
                             url: `https://www.youtube.com/watch?v=${vid}`,
-                            title: (title || '').trim(),
+                            title: cleanTitle,
                             thumbnail: thumb || getYouTubeThumb(vid)
                         });
-                    } else if (title && !videosMap.get(vid).title) {
-                        videosMap.get(vid).title = title.trim();
+                    } else if (cleanTitle && !videosMap.get(vid).title) {
+                        videosMap.get(vid).title = cleanTitle;
                     }
                 }
 
-                // Источник 1: api.rss2json.com
-                try {
-                    const r1 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
-                    if (r1.ok) {
-                        const d1 = await r1.json();
-                        if (d1 && d1.status === 'ok' && Array.isArray(d1.items)) {
-                            if (d1.feed && d1.feed.title) playlistTitle = d1.feed.title.trim();
-                            d1.items.forEach(item => {
-                                const vid = extractYouTubeVideoId(item.link) || (item.guid ? item.guid.split(':').pop() : null);
-                                addVideo(vid, item.title, item.thumbnail);
-                            });
-                        }
-                    }
-                } catch (err) {}
+                // ШАГ 1: Полная HTML-страница плейлиста YouTube (ytInitialData / playlistVideoRenderer) через CORS-прокси
+                const htmlProxies = [
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`,
+                    `https://corsproxy.io/?${encodeURIComponent(pageUrl)}`
+                ];
 
-                // Источник 2: Прямой RSS XML через allorigins
-                try {
-                    const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
-                    if (r2.ok) {
-                        const xml = await r2.text();
-                        const doc = new DOMParser().parseFromString(xml, 'text/xml');
-                        const fTitle = doc.querySelector('feed > title');
-                        if (fTitle && fTitle.textContent && playlistTitle === 'Плейлист YouTube') {
-                            playlistTitle = fTitle.textContent.trim();
-                        }
-                        doc.querySelectorAll('entry').forEach(entry => {
-                            const idNode = entry.getElementsByTagName('yt:videoId')[0];
-                            const linkNode = entry.querySelector('link');
-                            const titleNode = entry.querySelector('title');
-                            const vid = (idNode && idNode.textContent) ? idNode.textContent.trim() :
-                                        extractYouTubeVideoId(linkNode ? linkNode.getAttribute('href') : '');
-                            addVideo(vid, titleNode ? titleNode.textContent : '', '');
-                        });
-                    }
-                } catch (err) {}
+                for (let p = 0; p < htmlProxies.length; p++) {
+                    if (videosMap.size > 0) break;
+                    try {
+                        const res = await fetch(htmlProxies[p]);
+                        if (!res.ok) continue;
+                        const html = await res.text();
 
-                // Источник 3: HTML-страница плейлиста для крупных списков (15-100+ видео)
-                try {
-                    const r3 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`);
-                    if (r3.ok) {
-                        const html = await r3.text();
                         const ogMatch = html.match(/<meta property="og:title" content="([^"]+)"/i);
                         if (ogMatch && ogMatch[1]) {
                             playlistTitle = ogMatch[1].replace(/\s*-\s*YouTube$/i, '').trim();
                         }
-                        const vidRegex = /"videoId":"([a-zA-Z0-9_-]{11})"/g;
-                        let m;
-                        while ((m = vidRegex.exec(html)) !== null) {
-                            addVideo(m[1], '', '');
+
+                        const ytData = extractBalancedJsonObject(html, 'var ytInitialData =') ||
+                                       extractBalancedJsonObject(html, 'ytInitialData =') ||
+                                       extractBalancedJsonObject(html, 'window["ytInitialData"] =');
+
+                        if (ytData) {
+                            if (ytData.metadata && ytData.metadata.playlistMetadataRenderer && ytData.metadata.playlistMetadataRenderer.title) {
+                                playlistTitle = ytData.metadata.playlistMetadataRenderer.title.trim();
+                            }
+                            collectRenderersFromYtData(ytData, addVideo);
                         }
+
+                        // Дополнительный проход по всем вхождениям playlistVideoRenderer, если структура HTML нестандартная
+                        if (videosMap.size === 0) {
+                            const rendererRegex = /"playlistVideoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"[\s\S]*?"title":\{"runs":\[\{"text":"((?:\\.|[^"\\])*)"/g;
+                            let m;
+                            while ((m = rendererRegex.exec(html)) !== null) {
+                                let decodedTitle = m[2];
+                                try { decodedTitle = JSON.parse('"' + m[2] + '"'); } catch (e) {}
+                                addVideo(m[1], decodedTitle, '');
+                            }
+                        }
+                    } catch (err) {}
+                }
+
+                // ШАГ 2: Публичные JSON API инстансов Piped / Invidious (возвращают весь массив видео целиком без лимита 10)
+                if (videosMap.size === 0) {
+                    const apiInstances = [
+                        { type: 'piped', url: `https://pipedapi.kavin.rocks/playlists/${encodeURIComponent(playlistId)}` },
+                        { type: 'piped', url: `https://pipedapi.adminforge.de/playlists/${encodeURIComponent(playlistId)}` },
+                        { type: 'invidious', url: `https://inv.nadeko.net/api/v1/playlists/${encodeURIComponent(playlistId)}` },
+                        { type: 'invidious', url: `https://invidious.nerdvpn.de/api/v1/playlists/${encodeURIComponent(playlistId)}` }
+                    ];
+
+                    for (let i = 0; i < apiInstances.length; i++) {
+                        if (videosMap.size > 0) break;
+                        try {
+                            const inst = apiInstances[i];
+                            const res = await fetch(inst.url);
+                            if (!res.ok) continue;
+                            const data = await res.json();
+                            if (!data) continue;
+
+                            if (inst.type === 'piped' && Array.isArray(data.relatedStreams) && data.relatedStreams.length > 0) {
+                                if (data.name) playlistTitle = data.name.trim();
+                                data.relatedStreams.forEach(stream => {
+                                    const vid = extractYouTubeVideoId(stream.url || '');
+                                    addVideo(vid, stream.title, stream.thumbnail);
+                                });
+                            } else if (inst.type === 'invidious' && Array.isArray(data.videos) && data.videos.length > 0) {
+                                if (data.title) playlistTitle = data.title.trim();
+                                data.videos.forEach(v => {
+                                    addVideo(v.videoId, v.title, getYouTubeThumb(v.videoId));
+                                });
+                            }
+                        } catch (err) {}
                     }
-                } catch (err) {}
+                }
+
+                // ШАГ 3: Резервный прямой XML RSS-фид YouTube через allorigins (до 15 видео)
+                if (videosMap.size === 0) {
+                    try {
+                        const rXml = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+                        if (rXml.ok) {
+                            const xml = await rXml.text();
+                            const doc = new DOMParser().parseFromString(xml, 'text/xml');
+                            const fTitle = doc.querySelector('feed > title');
+                            if (fTitle && fTitle.textContent && playlistTitle === 'Плейлист YouTube') {
+                                playlistTitle = fTitle.textContent.trim();
+                            }
+                            doc.querySelectorAll('entry').forEach(entry => {
+                                const idNode = entry.getElementsByTagName('yt:videoId')[0];
+                                const linkNode = entry.querySelector('link');
+                                const titleNode = entry.querySelector('title');
+                                const vid = (idNode && idNode.textContent) ? idNode.textContent.trim() :
+                                            extractYouTubeVideoId(linkNode ? linkNode.getAttribute('href') : '');
+                                addVideo(vid, titleNode ? titleNode.textContent : '', '');
+                            });
+                        }
+                    } catch (err) {}
+                }
 
                 const list = Array.from(videosMap.values());
                 if (list.length === 0) {
                     throw new Error('Не удалось автоматически прочитать плейлист. Проверьте открытый доступ или вставьте ссылки вручную ниже.');
                 }
 
+                // Догружаем названия через oEmbed, если у каких-то записей не оказалось заголовка
                 for (let i = 0; i < list.length; i++) {
                     if (!list[i].title) {
                         const fetched = await fetchSingleVideoTitle(list[i].url);
@@ -2374,6 +2523,7 @@
                                     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
                                         <span class="subject-pill" style="background:${subj.color}">${escapeHtml(subj.name)}</span>
                                         <div style="display:flex;gap:5px">
+                                            <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;font-size:11px" data-action="open-add-to-playlist" data-id="${pl.id}">+ Видео</button>
                                             <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:12px" data-action="toggle-playlist" data-id="${pl.id}" title="Свернуть/развернуть">${pl.collapsed ? '▼' : '▲'}</button>
                                             <button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:12px" data-action="delete-playlist" data-id="${pl.id}" title="Удалить плейлист">✕</button>
                                         </div>
@@ -2390,6 +2540,11 @@
                             </div>
                             ${!pl.collapsed ? `
                                 <div style="border-top:1px solid var(--border-color);padding-top:11px">
+                                    <div style="margin-bottom:10px">
+                                        <button type="button" class="btn btn-soft btn-sm btn-full" data-action="open-add-to-playlist" data-id="${pl.id}">
+                                            + Добавить видео в плейлист (1 или списком)
+                                        </button>
+                                    </div>
                                     ${filteredPlWebs.map(w => renderWebinarItemHtml(w, true)).join('')}
                                 </div>
                             ` : ''}
@@ -2674,6 +2829,69 @@
                     return;
                 }
 
+                if (action === 'open-add-to-playlist') {
+                    const plId = actEl.getAttribute('data-id');
+                    const pl = state.playlists.find(p => p.id === plId);
+                    if (!pl) return;
+                    document.getElementById('modal-target-playlist-id').value = pl.id;
+                    document.getElementById('modal-target-playlist-title').textContent = pl.title;
+                    document.getElementById('modal-append-pl-urls').value = '';
+                    document.getElementById('modal-add-to-playlist').classList.add('open');
+                    return;
+                }
+
+                if (action === 'submit-append-playlist') {
+                    const plId = document.getElementById('modal-target-playlist-id').value;
+                    const pl = state.playlists.find(p => p.id === plId);
+                    if (!pl) return;
+
+                    const lines = document.getElementById('modal-append-pl-urls').value
+                        .split('\n')
+                        .map(s => s.trim())
+                        .filter(Boolean);
+
+                    if (!lines.length) {
+                        showToast('Вставь хотя бы одну ссылку на видео', true);
+                        return;
+                    }
+
+                    actEl.disabled = true;
+                    actEl.textContent = `Загружаем названия (0 / ${lines.length})...`;
+                    const existingCount = state.webinars.filter(w => w.playlistId === pl.id).length;
+                    const added = [];
+
+                    for (let i = 0; i < lines.length; i++) {
+                        actEl.textContent = `Загружаем названия (${i + 1} / ${lines.length})...`;
+                        const vid = extractYouTubeVideoId(lines[i]);
+                        const title = await fetchSingleVideoTitle(lines[i]);
+                        added.push({
+                            id: `web_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+                            subjectId: pl.subjectId,
+                            playlistId: pl.id,
+                            title: title || `Вебинар №${existingCount + i + 1}`,
+                            url: lines[i],
+                            videoId: vid,
+                            thumbnail: vid ? getYouTubeThumb(vid) : '',
+                            watched: false
+                        });
+                    }
+
+                    state.webinars.push(...added);
+                    if (!pl.thumbnail) {
+                        const firstThumb = added.find(x => x.thumbnail);
+                        if (firstThumb) pl.thumbnail = firstThumb.thumbnail;
+                    }
+                    pl.collapsed = false;
+
+                    actEl.disabled = false;
+                    actEl.textContent = 'Добавить все видео в плейлист';
+                    saveState();
+                    document.getElementById('modal-add-to-playlist').classList.remove('open');
+                    renderAll();
+                    showToast(`Добавлено в плейлист: ${added.length} видео`);
+                    return;
+                }
+
                 if (action === 'toggle-subject') {
                     const sId = actEl.getAttribute('data-subject-id');
                     const idx = state.subjects.findIndex(s => s.id === sId);
@@ -2787,14 +3005,15 @@
                         return;
                     }
                     actEl.disabled = true;
-                    actEl.textContent = 'Подгружаем названия видео...';
+                    actEl.textContent = `Подгружаем названия (0 / ${lines.length})...`;
                     const internalId = 'pl_' + Date.now();
                     const added = [];
                     for (let i = 0; i < lines.length; i++) {
+                        actEl.textContent = `Подгружаем названия (${i + 1} / ${lines.length})...`;
                         const vid = extractYouTubeVideoId(lines[i]);
                         const title = await fetchSingleVideoTitle(lines[i]);
                         added.push({
-                            id: `web_${Date.now()}_${i}`,
+                            id: `web_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
                             subjectId: subjId,
                             playlistId: internalId,
                             title: title || `Вебинар №${i + 1}`,
